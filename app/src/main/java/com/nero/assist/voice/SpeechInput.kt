@@ -18,7 +18,7 @@ import kotlin.coroutines.resume
  * Reconhecimento de fala "frase inteira" (pt-BR).
  *
  * Importante: ao virar assistente padrão, o Android pode apontar o reconhecedor padrão para o
- * serviço "fake" do próprio Nero. Por isso escolhemos explicitamente um serviço de terceiros
+ * serviço "fake" do próprio Jarvis. Por isso escolhemos explicitamente um serviço de terceiros
  * (Google, Samsung...). Se não houver nenhum, caímos no Vosk offline.
  */
 class SpeechInput(
@@ -61,14 +61,14 @@ class SpeechInput(
         if (useGemini()) {
             val g = gemini.listen(onLevel, onPartial)
             if (g !is Result.Error) return g
-            Log.w("Nero", "Gemini STT falhou (${g.message}); usando reconhecedor do Android")
+            Log.w("Jarvis", "Gemini STT falhou (${g.message}); usando reconhecedor do Android")
         }
         val comp = recognizerComponent()
         if (comp == null) return vosk.transcribeOnce(onPartial)
         val r = listenAndroid(comp, onPartial, onLevel)
         // Serviço quebrado/indisponível (ex.: app Google desativado) -> fallback offline.
         if (r is Result.Error && vosk.isModelReady()) {
-            Log.w("Nero", "SpeechRecognizer falhou (${r.message}); usando Vosk")
+            Log.w("Jarvis", "SpeechRecognizer falhou (${r.message}); usando Vosk")
             return vosk.transcribeOnce(onPartial)
         }
         return r

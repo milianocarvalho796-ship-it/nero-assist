@@ -1,6 +1,6 @@
 # Architecture
 
-Nero is a single-module Android app (Kotlin, Jetpack Compose, minSdk 26, targetSdk 35). No backend: the phone talks directly to the LLM provider you configure.
+Jarvis is a single-module Android app (Kotlin, Jetpack Compose, minSdk 26, targetSdk 35). No backend: the phone talks directly to the LLM provider you configure.
 
 ## Session lifecycle
 
@@ -14,7 +14,7 @@ sequenceDiagram
     participant L as LLM
     participant T as Tools
 
-    U->>W: "Nero"
+    U->>W: "Jarvis"
     W->>C: onWake()
     C->>C: pause wake word · take audio focus (music pauses)
     C->>U: "Pode falar, tô aqui."
@@ -43,7 +43,7 @@ sequenceDiagram
 
 ### Speech-to-text — `voice/SpeechInput.kt`, `voice/GeminiTranscriber.kt`
 - **Gemini mode** (default): records with a simple energy-based VAD, sends a WAV to `generateContent` and asks for a verbatim transcript that keeps English names in English.
-- **Android mode**: `SpeechRecognizer` bound **explicitly** to a third-party service (Google/Samsung), because becoming the system assistant can repoint the default recognizer to Nero’s own stub. Enables pt-BR/en-US language switching on Android 14+ and forwards n-best alternatives to the agent.
+- **Android mode**: `SpeechRecognizer` bound **explicitly** to a third-party service (Google/Samsung), because becoming the system assistant can repoint the default recognizer to Jarvis’s own stub. Enables pt-BR/en-US language switching on Android 14+ and forwards n-best alternatives to the agent.
 - **Vosk fallback** when nothing else is available.
 
 ### Agent — `agent/Agent.kt`
@@ -65,15 +65,17 @@ sequenceDiagram
 
 ### System integration — `service/`
 - `WakeWordService`: foreground service (`microphone` type) with a silent, non-repeating notification.
-- `NeroVoiceInteractionService` + session: makes Nero selectable as the default digital assistant.
-- `NeroAccessibilityService`: screen tree dump with stable ids, clicks (with gesture fallback), text input, scrolling, global actions.
-- `NeroNotificationListener`: on-demand snapshot of active notifications (MessagingStyle-aware), replies through the notification’s `RemoteInput`, dismisses by key. Short ids (`[1]`, `[2]`…) stay stable between a read and a reply.
+- `NeroVoiceInteractionService` + session: makes Jarvis selectable as the default digital assistant.
+- Accessibility service: screen tree dump with stable ids, clicks (with gesture fallback), text input, scrolling, global actions.
+- Notification listener: on-demand snapshot of active notifications (MessagingStyle-aware), replies through the notification’s `RemoteInput`, dismisses by key. Short ids (`[1]`, `[2]`…) stay stable between a read and a reply.
 - `AccessibilityGuard`: re-enables the accessibility service when OEMs (HyperOS) turn it off after updates.
 
 ### UI — `ui/`
 - `MainActivity`: setup checklist, memory manager, brain configuration, text input.
 - `ConversationActivity`: full-screen mascot animated by phase, mic level and TTS word boundaries; continuous conversation while visible.
 - `OverlayView`: non-focusable floating card shown when another app is in front.
+
+The network indicator reports validated internet plus a configured provider as `[ONLINE NUVEM]`. Otherwise it reports `[OFFLINE LOCAL]`; in that state local tools remain available, but this version does not bundle an on-device LLM or Sherpa-ONNX/Piper.
 
 ## Adding a tool
 

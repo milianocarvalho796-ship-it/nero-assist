@@ -128,7 +128,7 @@ class CalendarDayTool : Tool(
 ) {
     override suspend fun run(ctx: ToolContext, args: JsonObject): String = withContext(Dispatchers.IO) {
         if (ctx.app.checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
-            return@withContext "Sem permissão de agenda. Peça para liberar em Nero › Ajustes › Permissões."
+            return@withContext "Sem permissão de agenda. Peça para liberar em Jarvis › Ajustes › Permissões."
         val zone = ZoneId.systemDefault()
         val day = if (args.s("day") == "tomorrow") LocalDate.now().plusDays(1) else LocalDate.now()
         val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
@@ -153,7 +153,7 @@ class CalendarDayTool : Tool(
 
 class SetListeningTool : Tool(
     "set_listening",
-    "Põe o Nero para dormir (para de escutar a palavra de ativação e libera o microfone) ou acorda. " +
+    "Põe o Jarvis para dormir (para de escutar a palavra de ativação e libera o microfone) ou acorda. " +
         "Use para 'vai dormir', 'para de ouvir', 'acorda'.",
     schema("on" to bool("true = acordado (escutando), false = dormindo"), required = listOf("on")),
 ) {

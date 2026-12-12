@@ -20,7 +20,7 @@ import java.util.Locale
 
 /**
  * Lê o diário de uso e propõe memórias (padrões que se repetem). Nada é salvo sem o usuário confirmar:
- * as propostas viram "sugestões pendentes" e o Nero pergunta no fim de uma conversa.
+ * as propostas viram "sugestões pendentes" e o Jarvis pergunta no fim de uma conversa.
  */
 class MemoryLearner(private val memory: MemoryStore, private val settings: Settings) {
 
@@ -50,10 +50,10 @@ class MemoryLearner(private val memory: MemoryStore, private val settings: Setti
                 emptyList(),
             )
             val suggestions = parse(reply.text.orEmpty())
-            Log.i("Nero", "aprendiz: ${suggestions.size} sugestões")
+            Log.i("Jarvis", "aprendiz: ${suggestions.size} sugestões")
             if (suggestions.isEmpty()) memory.resetLearnCounter() else memory.addSuggestions(suggestions)
         } catch (e: Exception) {
-            Log.w("Nero", "aprendiz falhou", e)
+            Log.w("Jarvis", "aprendiz falhou", e)
         }
     }
 

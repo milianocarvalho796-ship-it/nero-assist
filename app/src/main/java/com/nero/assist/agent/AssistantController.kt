@@ -57,7 +57,7 @@ class AssistantController(
     private val _sessionActive = MutableStateFlow(false)
     val sessionActive: StateFlow<Boolean> = _sessionActive
 
-    /** Tela principal do Nero aberta: o wake word pausa (lá se usa o botão do microfone). */
+    /** Tela principal do Jarvis aberta: o wake word pausa (lá se usa o botão do microfone). */
     private val _mainVisible = MutableStateFlow(false)
     fun setMainVisible(v: Boolean) { _mainVisible.value = v }
 
@@ -95,7 +95,7 @@ class AssistantController(
     /** Sem chave de API não adianta abrir a conversa: avisa e não faz nada. */
     private fun configured(): Boolean {
         val ok = settings.apiKey.isNotBlank() || settings.provider == com.nero.assist.data.Provider.OPENAI_COMPAT
-        if (!ok) android.widget.Toast.makeText(context, "Nero: configure a chave da IA no app", android.widget.Toast.LENGTH_LONG).show()
+        if (!ok) android.widget.Toast.makeText(context, "Jarvis: configure a chave da IA no app", android.widget.Toast.LENGTH_LONG).show()
         return ok
     }
 
@@ -152,13 +152,13 @@ class AssistantController(
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.e("Nero", "agent", e)
+                    Log.e("Jarvis", "agent", e)
                     "Tive um problema para pensar: ${e.message?.take(120)}"
                 }
                 addLine(false, reply)
                 set { copy(phase = Phase.SPEAKING, status = "") }
                 speaker.speak(reply)
-                // Na tela de conversa o papo continua; fora dela, só se o Nero fez uma pergunta.
+                // Na tela de conversa o papo continua; fora dela, só se o Jarvis fez uma pergunta.
                 if (!reply.trimEnd().endsWith("?") && !conversationVisible) break
             }
             askPendingSuggestion()
@@ -174,7 +174,7 @@ class AssistantController(
     /** Hipóteses alternativas da última fala, repassadas à IA. */
     private var lastAlternatives: List<String> = emptyList()
 
-    /** No fim da conversa, pergunta (no máximo) uma memória que o Nero notou. */
+    /** No fim da conversa, pergunta (no máximo) uma memória que o Jarvis notou. */
     private suspend fun askPendingSuggestion() {
         if (!settings.learnEnabled) return
         val s = memory.nextSuggestion() ?: return

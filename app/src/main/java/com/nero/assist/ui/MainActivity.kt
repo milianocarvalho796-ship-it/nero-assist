@@ -5,6 +5,9 @@ import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -74,14 +77,14 @@ import java.util.Date
 import java.util.Locale
 
 // Paleta tirada do mascote
-private val Bg = Color(0xFF0B1020)
-private val Surface1 = Color(0xFF141B33)
-private val Surface2 = Color(0xFF1C2545)
-private val Navy = Color(0xFF2A3A7A)
-private val Sky = Color(0xFF8FB4FF)
-private val Crimson = Color(0xFFD0505C)
-private val Ok = Color(0xFF5EE0A0)
-private val Muted = Color(0xFF8A93B5)
+private val Bg = Color(0xFF07131B)
+private val Surface1 = Color(0xFF10232C)
+private val Surface2 = Color(0xFF18333D)
+private val Navy = Color(0xFF176B72)
+private val Sky = Color(0xFF72E0D0)
+private val Crimson = Color(0xFFE07070)
+private val Ok = Color(0xFF67DDA5)
+private val Muted = Color(0xFF8BA8AD)
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Início", Icons.Filled.Home),
@@ -95,6 +98,33 @@ class MainActivity : ComponentActivity() {
     companion object { const val EXTRA_LISTEN = "listen" }
 
     private var tick by mutableIntStateOf(0)
+    private var hasValidatedInternet by mutableStateOf(false)
+    private val connectivity by lazy { getSystemService(ConnectivityManager::class.java) }
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = onNetworkChanged()
+        override fun onLost(network: Network) = onNetworkChanged()
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = onNetworkChanged()
+    }
+
+    private fun onNetworkChanged() {
+        runOnUiThread {
+            val network = connectivity.activeNetwork
+            val capabilities = network?.let(connectivity::getNetworkCapabilities)
+            hasValidatedInternet =
+                capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        onNetworkChanged()
+        connectivity.registerDefaultNetworkCallback(networkCallback)
+    }
+
+    override fun onStop() {
+        connectivity.unregisterNetworkCallback(networkCallback)
+        super.onStop()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -188,7 +218,8 @@ class MainActivity : ComponentActivity() {
             Spacer(Modifier.height(28.dp))
             HeroMascot(ui.phase, asleep = !wake && ui.phase == Phase.IDLE)
             Spacer(Modifier.height(8.dp))
-            Text("Nero", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("Jarvis", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            ConnectionStatus(hasValidatedInternet && brainConfigured())
             StatusPill(ui.phase, wake)
             Spacer(Modifier.height(14.dp))
             SleepToggle(wake)
@@ -221,6 +252,22 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
+    private fun ConnectionStatus(cloudAvailable: Boolean) {
+        val label = if (cloudAvailable) "[ONLINE NUVEM]" else "[OFFLINE LOCAL]"
+        val color = if (cloudAvailable) Ok else Sky
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            if (!cloudAvailable) {
+                Text(
+                    "Voz, notas e ferramentas locais disponíveis; LLM local ainda não instalado.",
+                    color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 3.dp),
+                )
+            }
+        }
+    }
+
+    @Composable
     private fun HeroMascot(phase: Phase, asleep: Boolean) {
         val inf = rememberInfiniteTransition(label = "hero")
         val breathe by inf.animateFloat(1f, 1.04f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
@@ -233,7 +280,7 @@ class MainActivity : ComponentActivity() {
                 ),
             )
             Image(
-                painterResource(R.drawable.nero_mascot), "Nero",
+                painterResource(R.drawable.ic_jarvis), "Mascote do Jarvis",
                 Modifier.size(160.dp).graphicsLayer {
                     scaleX = breathe; scaleY = breathe; alpha = if (asleep) 0.45f else 1f
                 },
@@ -489,7 +536,7 @@ class MainActivity : ComponentActivity() {
         )
 
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PageTitle("Memória", "O que o Nero lembra sobre você. Fica só no seu celular.")
+            PageTitle("Memória", "O que o Jarvis lembra sobre você. Fica só no seu celular.")
 
             SectionCard {
                 ToggleRow(
@@ -511,7 +558,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.height(8.dp))
                         Text("Nada guardado ainda", color = Color.White, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Diga \"lembra que a mãe é a Maria\" ou só use o Nero normalmente — ele vai sugerindo.",
+                            "Diga \"lembra que a mãe é a Maria\" ou só use o Jarvis normalmente — ele vai sugerindo.",
                             color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center,
                         )
                     }
@@ -585,7 +632,7 @@ class MainActivity : ComponentActivity() {
             Step(Icons.Filled.Mic, "Permissões", "Microfone, contatos, ligação, SMS, agenda e local", missing.isEmpty()) {
                 launcher.launch(missing.toTypedArray())
             },
-            Step(Icons.Filled.PictureInPicture, "Aparecer sobre apps", "Mostra o Nero por cima de qualquer tela", Settings.canDrawOverlays(this)) {
+            Step(Icons.Filled.PictureInPicture, "Aparecer sobre apps", "Mostra o Jarvis por cima de qualquer tela", Settings.canDrawOverlays(this)) {
                 open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             },
             Step(Icons.Filled.TouchApp, "Acessibilidade", "Para tocar em botões (play, enviar)", NeroAccessibilityService.isOn) {
@@ -594,13 +641,13 @@ class MainActivity : ComponentActivity() {
             Step(Icons.Filled.Notifications, "Ler notificações", "Para ler e responder notificações por voz", NeroNotificationListener.isEnabled(this)) {
                 open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             },
-            Step(Icons.Filled.PowerSettingsNew, "Assistente padrão", "Segurar o power chama o Nero", isDefaultAssistant()) {
+            Step(Icons.Filled.PowerSettingsNew, "Assistente padrão", "Segurar o power chama o Jarvis", isDefaultAssistant()) {
                 open(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)).onFailure { open(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
             },
             Step(Icons.Filled.BatteryChargingFull, "Bateria sem restrição", "Para não ser fechado em segundo plano", ignoringBattery()) {
                 open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
             },
-            Step(Icons.Filled.CloudDownload, modelTitle, "Para ouvir \"Nero\" sem internet (~32 MB)", model is VoskEngine.ModelState.Ready) {
+            Step(Icons.Filled.CloudDownload, modelTitle, "Para ouvir \"Jarvis\" sem internet (~32 MB)", model is VoskEngine.ModelState.Ready) {
                 if (model !is VoskEngine.ModelState.Downloading) lifecycleScope.launch { NeroApp.vosk.downloadModel() }
             },
         )

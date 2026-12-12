@@ -9,7 +9,7 @@ import android.util.Log
 
 /**
  * A Xiaomi/HyperOS desliga a acessibilidade de um app quando ele é atualizado ou forçado a parar.
- * Se o usuário concedeu WRITE_SECURE_SETTINGS (uma vez, via adb), o Nero religa a própria acessibilidade.
+ * Se o usuário concedeu WRITE_SECURE_SETTINGS (uma vez, via adb), o Jarvis religa a própria acessibilidade.
  *
  *   adb shell pm grant com.nero.assist android.permission.WRITE_SECURE_SETTINGS
  */
@@ -18,7 +18,7 @@ object AccessibilityGuard {
     fun canSelfEnable(ctx: Context) =
         ctx.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
-    /** Religa o serviço de acessibilidade do Nero, preservando os de outros apps. Retorna true se ficou ativo. */
+    /** Religa o serviço de acessibilidade do Jarvis, preservando os de outros apps. Retorna true se ficou ativo. */
     fun ensureEnabled(ctx: Context): Boolean {
         ensureNotificationAccess(ctx)
         val me = ComponentName(ctx, NeroAccessibilityService::class.java).flattenToString()
@@ -32,10 +32,10 @@ object AccessibilityGuard {
             val updated = (list.filterNot { it.equals(me, ignoreCase = true) } + me).joinToString(":")
             Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, updated)
             Settings.Secure.putString(cr, Settings.Secure.ACCESSIBILITY_ENABLED, "1")
-            Log.i("Nero", "acessibilidade religada automaticamente")
+            Log.i("Jarvis", "acessibilidade religada automaticamente")
             true
         } catch (e: Exception) {
-            Log.w("Nero", "não consegui religar acessibilidade", e)
+            Log.w("Jarvis", "não consegui religar acessibilidade", e)
             false
         }
     }
@@ -53,7 +53,7 @@ object AccessibilityGuard {
             val list = Settings.Secure.getString(cr, key).orEmpty().split(':').filter { it.isNotBlank() }
             val me = NeroNotificationListener.component(ctx).flattenToString()
             Settings.Secure.putString(cr, key, (list + me).joinToString(":"))
-            Log.i("Nero", "acesso a notificações religado")
-        }.onFailure { Log.w("Nero", "não consegui religar notificações", it) }
+            Log.i("Jarvis", "acesso a notificações religado")
+        }.onFailure { Log.w("Jarvis", "não consegui religar notificações", it) }
     }
 }

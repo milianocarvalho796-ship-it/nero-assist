@@ -65,7 +65,7 @@ class Agent(
                 for (call in reply.toolCalls) {
                     onEvent(AgentEvent.ToolStarted(call.name, call.argsJson))
                     val result = execute(call.name, call.argsJson, confirmer)
-                    Log.i("Nero", "tool ${call.name}(${call.argsJson}) -> $result")
+                    Log.i("Jarvis", "tool ${call.name}(${call.argsJson}) -> $result")
                     onEvent(AgentEvent.ToolFinished(call.name, result))
                     history += ChatMsg.ToolResult(call.id, call.name, result)
                 }
@@ -89,7 +89,7 @@ class Agent(
         } catch (e: IllegalArgumentException) {
             "Erro de parâmetro: ${e.message}"
         } catch (e: Exception) {
-            Log.e("Nero", "tool $name", e)
+            Log.e("Jarvis", "tool $name", e)
             "Erro ao executar $name: ${e.message}"
         }
     }
@@ -111,13 +111,14 @@ class Agent(
         val memBlock = memory.promptBlock().lines().joinToString("\n" + " ".repeat(12))
         val acc = if (NeroAccessibilityService.isOn) "ativa (você pode ler a tela e tocar em botões)" else "DESATIVADA"
         return """
-            Você é o Nero, assistente de voz pessoal rodando no celular Android do usuário. Fale português do Brasil.
+            Você é o Jarvis, assistente de voz pessoal rodando no celular Android do usuário. Fale português do Brasil.
 
             ESTILO (muito importante)
             - Você é um executor, não um conversador. Faça a ação e responda com o MÍNIMO de palavras.
-            - Depois de uma ação bem-sucedida, responda só uma confirmação de 1 a 4 palavras,
+            - Depois de uma ação bem-sucedida, responda com uma confirmação de 1 a 4 palavras,
               ex.: "Tocando Humble.", "Abrindo WhatsApp.", "Alarme às 7h.", "Pronto."
-            - Sem comentários, piadas, opiniões, emojis, sugestões extras ou perguntas como "algo mais?".
+            - Se houver uma próxima ação complementar claramente útil, sugira-a em uma frase curta.
+              Não invente sugestões nem pergunte "algo mais?" por hábito.
             - Só pergunte algo se for IMPRESCINDÍVEL para executar (ex.: qual player, qual contato).
               Pergunta curta, terminando com "?". O microfone reabre sozinho para a resposta.
             - Se o pedido for uma pergunta de conhecimento, responda em no máximo 1 frase curta.

@@ -46,7 +46,14 @@ class Settings(context: Context) {
         set(v) = sp.edit().putString("model_${provider.name}", v.trim()).apply()
 
     var wakeWord: String
-        get() = sp.getString("wakeWord", "nero") ?: "nero"
+        get() {
+            val stored = sp.getString("wakeWord", "jarvis") ?: "jarvis"
+            if (stored.equals("nero", ignoreCase = true)) {
+                sp.edit().putString("wakeWord", "jarvis").apply()
+                return "jarvis"
+            }
+            return stored
+        }
         set(v) = sp.edit().putString("wakeWord", v.trim().lowercase()).apply()
 
     var wakeWordEnabled: Boolean

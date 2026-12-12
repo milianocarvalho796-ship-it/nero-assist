@@ -10,7 +10,7 @@ import android.service.quicksettings.TileService
 import com.nero.assist.R
 import com.nero.assist.ui.MainActivity
 
-/** Bloco nas Configurações rápidas: um toque acorda ou põe o Nero para dormir. */
+/** Bloco nas Configurações rápidas: um toque acorda ou põe o Jarvis para dormir. */
 class NeroTileService : TileService() {
 
     override fun onStartListening() = render()
@@ -26,9 +26,9 @@ class NeroTileService : TileService() {
         // O serviço sobe de forma assíncrona: logo após o clique usamos o estado pedido.
         val awake = expectAwake ?: NeroPower.isAwake
         tile.state = if (awake) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = "Nero"
+        tile.label = "Jarvis"
         if (Build.VERSION.SDK_INT >= 29) tile.subtitle = if (awake) "Acordado" else "Dormindo"
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_nero)
+        tile.icon = Icon.createWithResource(this, R.drawable.ic_jarvis)
         tile.updateTile()
     }
 

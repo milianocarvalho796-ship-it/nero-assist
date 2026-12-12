@@ -1,10 +1,10 @@
 <resources>
-    <style name="Theme.Nero" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#0B0B12</item>
-        <item name="android:navigationBarColor">#0B0B12</item>
-        <item name="android:windowBackground">#0B0B12</item>
+    <style name="Theme.Jarvis" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#07131B</item>
+        <item name="android:navigationBarColor">#07131B</item>
+        <item name="android:windowBackground">#07131B</item>
     </style>
-    <style name="Theme.Nero.Overlay" parent="android:Theme.Translucent.NoTitleBar">
+    <style name="Theme.Jarvis.Overlay" parent="android:Theme.Translucent.NoTitleBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">true</item>

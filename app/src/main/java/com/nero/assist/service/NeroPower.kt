@@ -9,7 +9,7 @@ import com.nero.assist.NeroApp
 
 /**
  * "Acordado" = escutando a palavra de ativação em segundo plano. "Dormindo" = microfone liberado;
- * o Nero só responde pelo botão do app, pelo bloco de Configurações rápidas ou pelo botão power.
+ * o Jarvis só responde pelo botão do app, pelo bloco de Configurações rápidas ou pelo botão power.
  */
 object NeroPower {
 

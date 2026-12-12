@@ -120,7 +120,7 @@ object ContactResolver {
 
     fun resolve(ctx: Context, query: String): Result {
         if (looksLikeNumber(query)) return Result.Found(Contact(query, query))
-        if (!hasPermission(ctx)) return Result.NotFound("Sem permissão de contatos. Peça ao usuário para liberar no app do Nero.")
+        if (!hasPermission(ctx)) return Result.NotFound("Sem permissão de contatos. Peça ao usuário para liberar no app do Jarvis.")
         val found = search(ctx, query)
         return when {
             found.isEmpty() -> Result.NotFound("Nenhum contato parecido com \"$query\".")

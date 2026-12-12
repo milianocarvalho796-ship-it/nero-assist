@@ -47,7 +47,7 @@ class GeminiTranscriber(private val apiKey: () -> String, private val model: () 
                 val text = transcribe(pcm)
                 if (text.isBlank()) SpeechInput.Result.Silence else SpeechInput.Result.Text(text)
             } catch (e: Exception) {
-                Log.e("Nero", "gemini stt", e)
+                Log.e("Jarvis", "gemini stt", e)
                 SpeechInput.Result.Error("transcrição: ${e.message?.take(120)}")
             }
         }

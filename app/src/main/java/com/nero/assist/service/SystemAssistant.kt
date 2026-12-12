@@ -13,8 +13,8 @@ import android.util.Log
 import com.nero.assist.NeroApp
 
 /**
- * Permite escolher o Nero em Configurações > Apps padrão > App assistente digital.
- * Assim, segurar o botão power/home (ou deslizar do canto) chama o Nero em vez do Gemini.
+ * Permite escolher o Jarvis em Configurações > Apps padrão > App assistente digital.
+ * Assim, segurar o botão power/home (ou deslizar do canto) chama o Jarvis em vez do Gemini.
  */
 class NeroVoiceInteractionService : VoiceInteractionService()
 
@@ -26,13 +26,13 @@ class NeroSession(context: Context) : VoiceInteractionSession(context) {
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
         NeroApp.controller.startVoiceSession()
-        hide() // a interface do Nero é o overlay próprio
+        hide() // a interface do Jarvis é o overlay próprio
     }
 }
 
 /**
  * Exigido pelo Android para um VoiceInteractionService ser elegível como assistente.
- * O Nero usa o reconhecedor do Google/Samsung (ou Vosk) diretamente, então este serviço só recusa.
+ * O Jarvis usa o reconhecedor do Google/Samsung (ou Vosk) diretamente, então este serviço só recusa.
  */
 class NeroRecognitionService : RecognitionService() {
     override fun onStartListening(recognizerIntent: Intent?, listener: Callback?) {
@@ -46,7 +46,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED && NeroApp.settings.wakeWordEnabled) {
             // Android 14+ pode bloquear serviço de microfone no boot; nesse caso o usuário abre o app uma vez.
-            runCatching { WakeWordService.start(context) }.onFailure { Log.w("Nero", "boot start", it) }
+            runCatching { WakeWordService.start(context) }.onFailure { Log.w("Jarvis", "boot start", it) }
         }
     }
 }

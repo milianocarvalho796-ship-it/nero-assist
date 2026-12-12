@@ -4,7 +4,7 @@ import com.nero.assist.service.NeroNotificationListener
 import kotlinx.serialization.json.JsonObject
 
 private const val NOT_ENABLED =
-    "Sem acesso às notificações. Peça ao usuário para ativar em Nero › Ajustes › Ler notificações."
+    "Sem acesso às notificações. Peça ao usuário para ativar em Jarvis › Ajustes › Ler notificações."
 
 private fun ago(t: Long): String {
     val min = ((System.currentTimeMillis() - t) / 60_000).toInt()

@@ -226,7 +226,7 @@ class AlarmTool : Tool(
             Intent(AlarmClock.ACTION_SET_ALARM)
                 .putExtra(AlarmClock.EXTRA_HOUR, h)
                 .putExtra(AlarmClock.EXTRA_MINUTES, m)
-                .putExtra(AlarmClock.EXTRA_MESSAGE, args.s("label") ?: "Nero")
+                .putExtra(AlarmClock.EXTRA_MESSAGE, args.s("label") ?: "Jarvis")
                 .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
         )
         return if (ok) "Alarme criado para %02d:%02d.".format(h, m) else "Não encontrei app de relógio."
@@ -244,7 +244,7 @@ class TimerTool : Tool(
             ctx.app,
             Intent(AlarmClock.ACTION_SET_TIMER)
                 .putExtra(AlarmClock.EXTRA_LENGTH, s)
-                .putExtra(AlarmClock.EXTRA_MESSAGE, args.s("label") ?: "Nero")
+                .putExtra(AlarmClock.EXTRA_MESSAGE, args.s("label") ?: "Jarvis")
                 .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
         )
         return if (ok) "Timer de $s segundos iniciado." else "Não encontrei app de relógio."

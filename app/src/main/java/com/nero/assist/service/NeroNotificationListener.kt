@@ -12,7 +12,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 
 /**
- * Lê as notificações ativas para o Nero poder resumi-las, responder (RemoteInput) e limpar.
+ * Lê as notificações ativas para o Jarvis poder resumi-las, responder (RemoteInput) e limpar.
  * Nada é salvo em disco: tudo vem de [getActiveNotifications] na hora do pedido.
  */
 class NeroNotificationListener : NotificationListenerService() {
@@ -126,7 +126,7 @@ class NeroNotificationListener : NotificationListenerService() {
             action.actionIntent.send(this, 0, intent)
             true
         } catch (e: Exception) {
-            Log.w("Nero", "falha ao responder notificação", e)
+            Log.w("Jarvis", "falha ao responder notificação", e)
             false
         }
     }

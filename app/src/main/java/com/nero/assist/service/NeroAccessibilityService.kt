@@ -11,7 +11,7 @@ import java.util.ArrayDeque
 import kotlinx.coroutines.delay
 
 /**
- * "Mãos" do Nero: lê a árvore da tela e executa toques/digitação em qualquer app.
+ * "Mãos" do Jarvis: lê a árvore da tela e executa toques/digitação em qualquer app.
  * O usuário precisa ativar manualmente em Configurações > Acessibilidade.
  */
 class NeroAccessibilityService : AccessibilityService() {

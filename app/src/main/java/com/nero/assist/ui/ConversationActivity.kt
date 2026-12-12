@@ -40,18 +40,18 @@ import com.nero.assist.agent.UiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Navy = Color(0xFF1E2A5A)
-private val Crimson = Color(0xFFB8434F)
-private val Sky = Color(0xFF8FB4FF)
+private val Navy = Color(0xFF176B72)
+private val Crimson = Color(0xFFE07070)
+private val Sky = Color(0xFF72E0D0)
 
-/** Tela cheia de conversa: o mascote "fala" com você. Aberta pelo wake word "Nero" / "Ok Nero". */
+/** Tela cheia de conversa: o mascote "fala" com você. Aberta pelo wake word "Jarvis" / "Ok Jarvis". */
 class ConversationActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Sky)) {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Sky, background = Color(0xFF07131B), surface = Color(0xFF10232C))) {
                 val ui by NeroApp.controller.state.collectAsState()
                 ConversationScreen(ui, onClose = { NeroApp.controller.cancel(); finish() })
                 // Fecha sozinha alguns segundos depois que a conversa acaba.
@@ -73,7 +73,7 @@ class ConversationActivity : ComponentActivity() {
 private fun ConversationScreen(ui: UiState, onClose: () -> Unit) {
     Box(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF101A3C), Color(0xFF070A16))),
+            Brush.verticalGradient(listOf(Color(0xFF102B31), Color(0xFF07131B))),
         ),
     ) {
         // Fechar
@@ -104,7 +104,7 @@ private fun ConversationScreen(ui: UiState, onClose: () -> Unit) {
             StatusChip(ui.phase, ui.status)
             Spacer(Modifier.height(18.dp))
 
-            // Texto principal: o que você está falando ou o que o Nero respondeu
+            // Texto principal: o que você está falando ou o que o Jarvis respondeu
             val (mainText, fromUser) = when {
                 ui.phase == Phase.CONFIRMING -> (ui.confirmPrompt ?: "") to false
                 ui.partial.isNotBlank() -> ui.partial to true
@@ -176,7 +176,7 @@ private fun Mascot(ui: UiState, modifier: Modifier) {
             }
         }
         Image(
-            painterResource(R.drawable.nero_mascot), "Nero",
+            painterResource(R.drawable.ic_jarvis), "Mascote do Jarvis",
             Modifier.fillMaxSize(0.82f).graphicsLayer {
                 val s = breathe + level * 0.06f
                 scaleX = s * (1f - talk.value * 0.04f)
@@ -196,7 +196,7 @@ private fun StatusChip(phase: Phase, status: String) {
         Phase.THINKING -> status.ifBlank { "Pensando…" } to Color(0xFFFFC46B)
         Phase.SPEAKING -> "Falando" to Color.White
         Phase.CONFIRMING -> "Confirma?" to Crimson
-        Phase.IDLE -> "Nero" to Color(0xFF8A93B5)
+        Phase.IDLE -> "Jarvis" to Color(0xFF8BA8AD)
     }
     Row(
         Modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),

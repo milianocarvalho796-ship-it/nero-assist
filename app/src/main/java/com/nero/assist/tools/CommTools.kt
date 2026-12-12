@@ -93,7 +93,7 @@ class WhatsAppTool : Tool(
         if (!launch(ctx.app, Intent(Intent.ACTION_VIEW, uri).setPackage(pkg))) return "Não consegui abrir o WhatsApp."
 
         val acc = NeroAccessibilityService.instance
-            ?: return "Abri a conversa com ${c.name} com o texto pronto. Ative a acessibilidade do Nero para eu apertar enviar sozinho."
+            ?: return "Abri a conversa com ${c.name} com o texto pronto. Ative a acessibilidade do Jarvis para eu apertar enviar sozinho."
         val sent = acc.waitAndClick(viewIds = listOf("$pkg:id/send"), labels = listOf("Enviar", "Send"), timeoutMs = 8000)
         return if (sent) "Mensagem enviada para ${c.name} no WhatsApp."
         else "Abri a conversa com ${c.name}, mas não achei o botão enviar. Talvez o número não tenha WhatsApp."

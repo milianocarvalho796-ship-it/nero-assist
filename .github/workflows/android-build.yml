@@ -27,6 +27,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nero-debug-apk
+          name: jarvis-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14

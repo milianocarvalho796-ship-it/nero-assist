@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Serviço em primeiro plano que fica escutando "Nero" (offline, Vosk). */
+/** Serviço em primeiro plano que fica escutando "Jarvis" (offline, Vosk). */
 class WakeWordService : LifecycleService() {
 
     companion object {
@@ -66,7 +66,7 @@ class WakeWordService : LifecycleService() {
     private fun resume() {
         if (listening) return
         if (!NeroApp.vosk.isModelReady()) {
-            updateNotif("Baixe o modelo de voz no app do Nero")
+            updateNotif("Baixe o modelo de voz no app do Jarvis")
             return
         }
         try {
@@ -76,7 +76,7 @@ class WakeWordService : LifecycleService() {
             listening = true
             updateNotif("Diga \"${NeroApp.settings.wakeWord}\"")
         } catch (e: Exception) {
-            Log.e("Nero", "wake start", e)
+            Log.e("Jarvis", "wake start", e)
             updateNotif("Erro no microfone: ${e.message}")
         }
     }
@@ -108,8 +108,8 @@ class WakeWordService : LifecycleService() {
         val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), flags)
         val stop = PendingIntent.getService(this, 3, Intent(this, WakeWordService::class.java).setAction(ACTION_STOP), flags)
         return NotificationCompat.Builder(this, NeroApp.CHANNEL_WAKE)
-            .setSmallIcon(R.drawable.ic_nero)
-            .setContentTitle("Nero está ouvindo")
+            .setSmallIcon(R.drawable.ic_jarvis)
+            .setContentTitle("Jarvis está ouvindo")
             .setContentText(text)
             .setContentIntent(open)
             .addAction(0, "Falar", talk)

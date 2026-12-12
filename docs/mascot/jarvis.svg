@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title">
+  <title id="title">Mascote Jarvis, robô assistente com headset e gravata</title>
+  <rect width="108" height="108" rx="24" fill="#07131b"/>
+  <path d="M20 92c2-18 13-27 34-27s32 9 34 27" fill="#10232c"/>
+  <path d="M42 67h24l-4 9H46z" fill="#72e0d0"/>
+  <path d="m48 72 6 4 6-4-2 12-4 3-4-3z" fill="#e0b96e"/>
+  <path d="M23 45c0-18 13-31 31-31s31 13 31 31v12c0 17-13 29-31 29S23 74 23 57z" fill="#18333d"/>
+  <path d="M30 48c0-13 10-23 24-23s24 10 24 23v10c0 13-10 22-24 22S30 71 30 58z" fill="#07131b"/>
+  <path d="M25 48c0-19 12-32 29-32s29 13 29 32" fill="none" stroke="#72e0d0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M18 46c0-5 4-9 9-9h4v25h-4c-5 0-9-4-9-9zm72 0c0-5-4-9-9-9h-4v25h4c5 0 9-4 9-9z" fill="#e0b96e"/>
+  <circle cx="46" cy="49" r="4" fill="#72e0d0"/>
+  <circle cx="62" cy="49" r="4" fill="#72e0d0"/>
+  <path d="M45 62c5 4 13 4 18 0" fill="none" stroke="#8ba8ad" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="54" cy="8" r="3" fill="#e0b96e"/>
+</svg>

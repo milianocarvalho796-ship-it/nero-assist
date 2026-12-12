@@ -38,7 +38,7 @@ class NeroApp : Application() {
                     if (instance.settings.spokenAlertsEnabled) {
                         instance.alertMutex.withLock {
                             if (!instance.alertSpeaker.speakOffline(text)) {
-                                Log.w("Nero", "Nenhuma voz pt-BR offline está instalada para os avisos.")
+                                Log.w("Jarvis", "Nenhuma voz pt-BR offline está instalada para os avisos.")
                             }
                         }
                     }
@@ -68,10 +68,10 @@ class NeroApp : Application() {
         com.nero.assist.service.AccessibilityGuard.ensureEnabled(this)
         getSystemService(NotificationManager::class.java).deleteNotificationChannel("nero_wake") // canal antigo (barulhento)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_WAKE, "Nero ouvindo", NotificationManager.IMPORTANCE_MIN).apply {
+            NotificationChannel(CHANNEL_WAKE, "Jarvis ouvindo", NotificationManager.IMPORTANCE_MIN).apply {
                 setSound(null, null)
                 enableVibration(false)
-                description = "Mantém o Nero escutando a palavra de ativação"
+                description = "Mantém o Jarvis escutando a palavra de ativação"
                 setShowBadge(false)
             },
         )

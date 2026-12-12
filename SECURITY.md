@@ -1,6 +1,6 @@
 # Security & Privacy
 
-Nero has broad access to the phone (microphone, contacts, messages, calls, screen content). It is designed to **fail closed**: when in doubt, it does nothing.
+Jarvis has broad access to the phone (microphone, contacts, messages, calls, screen content). It is designed to **fail closed**: when in doubt, it does nothing.
 
 ## Secrets
 
@@ -25,7 +25,7 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 ## Audio
 
 - **Sleep mode** turns the wake word off completely and releases the microphone.
-- While awake, Nero also yields the microphone whenever another app starts recording.
+- While awake, Jarvis also yields the microphone whenever another app starts recording.
 
 - The wake word is recognized **offline** (Vosk). While idle, **no audio leaves the device**.
 - Only after waking up is the spoken command sent to the configured provider for transcription and reasoning.
@@ -56,7 +56,7 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 | Calendar | Read today’s/tomorrow’s events when you ask (e.g. in a routine) |
 | Approximate location | Weather only when no city is saved. Coordinates are rounded to ~1 km before being sent to Open-Meteo |
 | Contacts / Phone / SMS | Resolve names, call and text — always behind the confirmation gate |
-| `WRITE_SECURE_SETTINGS` *(optional, via adb)* | **Only** to re-enable Nero’s own accessibility service — and notification access, *if you granted it before* — when the OS turns them off. The code appends Nero and preserves other apps’ entries; it never grants access you didn’t give. |
+| `WRITE_SECURE_SETTINGS` *(optional, via adb)* | **Only** to re-enable Jarvis’s own accessibility service — and notification access, *if you granted it before* — when the OS turns them off. The code appends Jarvis and preserves other apps’ entries; it never grants access you didn’t give. |
 
 ## Network
 
@@ -65,7 +65,7 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 
 ## Recommendations
 
-- Use Nero only on a device with a **screen lock** — app-launching actions require unlocking.
+- Use Jarvis only on a device with a **screen lock** — app-launching actions require unlocking.
 - Periodically review the memory and the list of apps with accessibility access.
 - Keep the app and Android up to date.
 

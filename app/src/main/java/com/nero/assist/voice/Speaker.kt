@@ -11,7 +11,7 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.coroutines.resume
 
-/** Voz do Nero (TTS do sistema em pt-BR). */
+/** Voz do Jarvis (TTS do sistema em pt-BR). */
 class Speaker(context: Context) {
     private val ready = CompletableDeferred<Boolean>()
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->

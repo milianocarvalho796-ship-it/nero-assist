@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Cartão flutuante na parte de baixo da tela, por cima de qualquer app (permissão "sobrepor apps").
- * Não rouba o foco: o app que o Nero abriu continua utilizável e legível pela acessibilidade.
+ * Não rouba o foco: o app que o Jarvis abriu continua utilizável e legível pela acessibilidade.
  */
 class OverlayView(private val context: Context, private val controller: AssistantController) {
 
@@ -42,7 +42,7 @@ class OverlayView(private val context: Context, private val controller: Assistan
         fun px(v: Int) = (v * dp).toInt()
 
         status = TextView(context).apply {
-            setTextColor(Color.parseColor("#B9A8FF")); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#72E0D0")); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
         }
         body = TextView(context).apply {
             setTextColor(Color.WHITE); textSize = 17f; maxLines = 5
@@ -57,12 +57,12 @@ class OverlayView(private val context: Context, private val controller: Assistan
         buttons = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, px(12), 0, 0)
-            addView(btn("Sim", "#7C5CFF") { controller.answerConfirmation(true) })
-            addView(btn("Não", "#3A3A4A") { controller.answerConfirmation(false) })
+            addView(btn("Sim", "#176B72") { controller.answerConfirmation(true) })
+            addView(btn("Não", "#18333D") { controller.answerConfirmation(false) })
             visibility = View.GONE
         }
         val close = TextView(context).apply {
-            text = "✕"; setTextColor(Color.parseColor("#9090A0")); textSize = 18f
+            text = "✕"; setTextColor(Color.parseColor("#8BA8AD")); textSize = 18f
             setPadding(px(12), 0, 0, px(8))
             setOnClickListener { controller.cancel(); hide() }
         }
@@ -77,8 +77,8 @@ class OverlayView(private val context: Context, private val controller: Assistan
             setPadding(px(18), px(14), px(18), px(16))
             background = GradientDrawable().apply {
                 cornerRadius = px(24).toFloat()
-                setColor(Color.parseColor("#F01A1A26"))
-                setStroke(px(1), Color.parseColor("#557C5CFF"))
+                setColor(Color.parseColor("#F010232C"))
+                setStroke(px(1), Color.parseColor("#5572E0D0"))
             }
             elevation = px(8).toFloat()
             addView(header); addView(body); addView(buttons)
@@ -104,9 +104,9 @@ class OverlayView(private val context: Context, private val controller: Assistan
         status.text = when (s.phase) {
             Phase.LISTENING -> "● Ouvindo"
             Phase.THINKING -> s.status.ifBlank { "Pensando…" }
-            Phase.SPEAKING -> "Nero"
+            Phase.SPEAKING -> "Jarvis"
             Phase.CONFIRMING -> "Confirma?"
-            Phase.IDLE -> "Nero"
+            Phase.IDLE -> "Jarvis"
         }
         body.text = when {
             s.phase == Phase.CONFIRMING -> s.confirmPrompt ?: ""

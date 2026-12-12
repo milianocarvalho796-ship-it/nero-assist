@@ -28,13 +28,13 @@ data class MemoryItem(
     val kind: String,
     val key: String,
     val value: String,
-    /** "user" = você pediu; "learned" = o Nero notou e você confirmou */
+    /** "user" = você pediu; "learned" = o Jarvis notou e você confirmou */
     val source: String,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 )
 
-/** Algo que o Nero notou e ainda vai perguntar se pode guardar. */
+/** Algo que o Jarvis notou e ainda vai perguntar se pode guardar. */
 @Serializable
 data class Suggestion(val kind: String, val key: String, val value: String, val question: String)
 
@@ -53,7 +53,7 @@ private data class MemoryFile(
 )
 
 /**
- * Memória de longo prazo do Nero. Tudo fica no armazenamento privado do app (fora de backup).
+ * Memória de longo prazo do Jarvis. Tudo fica no armazenamento privado do app (fora de backup).
  * - memory.json: fatos confirmados + sugestões pendentes
  * - actions.jsonl: diário das últimas ações (para o aprendiz detectar padrões)
  */
@@ -84,7 +84,7 @@ class MemoryStore(context: Context, legacy: Settings? = null) {
             val tmp = File(file.parentFile, "memory.json.tmp")
             tmp.writeText(json.encodeToString(MemoryFile.serializer(), data))
             tmp.renameTo(file)
-        }.onFailure { Log.e("Nero", "salvar memória", it) }
+        }.onFailure { Log.e("Jarvis", "salvar memória", it) }
         _items.value = data.items
     }
 

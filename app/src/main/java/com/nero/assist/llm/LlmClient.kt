@@ -32,7 +32,7 @@ interface LlmClient {
         fun from(settings: Settings): LlmClient {
             val key = settings.apiKey
             if (key.isBlank() && settings.provider != Provider.OPENAI_COMPAT) {
-                throw LlmException("Configure a chave de API do ${settings.provider.label} no app do Nero.")
+                throw LlmException("Configure a chave de API do ${settings.provider.label} no app do Jarvis.")
             }
             return when (settings.provider) {
                 Provider.ANTHROPIC -> AnthropicClient(settings.baseUrl, key, settings.model)

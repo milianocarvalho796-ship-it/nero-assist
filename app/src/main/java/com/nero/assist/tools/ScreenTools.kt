@@ -5,7 +5,7 @@ import com.nero.assist.service.NeroAccessibilityService
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 
-private const val ACC_OFF = "A acessibilidade do Nero está desligada. Peça ao usuário para ativá-la no app do Nero."
+private const val ACC_OFF = "A acessibilidade do Jarvis está desligada. Peça ao usuário para ativá-la no app do Jarvis."
 
 /** Palavras que indicam ação irreversível: qualquer toque nelas exige confirmação. */
 private val RISKY = Regex(
@@ -140,7 +140,7 @@ class ForgetTool : Tool(
 
 class ListMemoriesTool : Tool(
     "list_memories",
-    "Lista o que o Nero sabe sobre o usuário (quando ele perguntar 'o que você sabe sobre mim?').",
+    "Lista o que o Jarvis sabe sobre o usuário (quando ele perguntar 'o que você sabe sobre mim?').",
 ) {
     override suspend fun run(ctx: ToolContext, args: JsonObject): String {
         val items = ctx.memory.items.value

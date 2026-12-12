@@ -22,7 +22,7 @@ class ToolContext(
 
 /**
  * Uma ferramenta que o "cérebro" (LLM) pode chamar.
- * Se [confirmation] devolver um texto, o Nero pergunta ao usuário e só executa com um "sim".
+ * Se [confirmation] devolver um texto, o Jarvis pergunta ao usuário e só executa com um "sim".
  */
 abstract class Tool(
     val name: String,

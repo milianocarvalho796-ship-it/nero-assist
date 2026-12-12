@@ -24,7 +24,7 @@ import java.util.zip.ZipInputStream
 import kotlin.coroutines.resume
 
 /**
- * Vosk offline: detecta a palavra de ativação ("nero") e serve de STT reserva.
+ * Vosk offline: detecta a palavra de ativação ("jarvis") e serve de STT reserva.
  * Modelo pequeno em português (~32 MB) baixado na primeira execução.
  */
 class VoskEngine(private val context: Context) {
@@ -91,7 +91,7 @@ class VoskEngine(private val context: Context) {
             tmp.delete()
             _state.value = if (isModelReady()) ModelState.Ready else ModelState.Failed("modelo incompleto")
         } catch (t: Throwable) {
-            Log.e("Nero", "download vosk", t)
+            Log.e("Jarvis", "download vosk", t)
             _state.value = ModelState.Failed(t.message ?: t.toString())
         }
     }
@@ -109,7 +109,7 @@ class VoskEngine(private val context: Context) {
     // ---------------- Wake word ----------------
 
     /**
-     * Começa a ouvir continuamente; chama [onWake] ao ouvir "nero" ou "ok nero".
+     * Começa a ouvir continuamente; chama [onWake] ao ouvir "jarvis" ou "ok jarvis".
      * Palavras "isca" absorvem falas/sons parecidos (senão o Vosk força tudo a virar "nero"),
      * e exigimos confiança alta no resultado final.
      */
@@ -118,7 +118,7 @@ class VoskEngine(private val context: Context) {
         val distractors = listOf(
             "não", "né", "é", "eu", "ela", "ele", "era", "zero", "negro", "nem", "mero", "quero", "certo",
             "perto", "sério", "agora", "cara", "tá", "ok", "sim", "oi", "isso", "aqui", "então", "tipo",
-            "vero", "nelo", "nervo",
+            "vero", "nelo", "nervo", "nero",
         ).filter { it != wakeWord }
         val grammar = JsonArray(
             (listOf(wakeWord, "ok $wakeWord") + distractors + "[unk]").map { JsonPrimitive(it) },
@@ -139,18 +139,18 @@ class VoskEngine(private val context: Context) {
             }
             if (hit != null && System.currentTimeMillis() - last > 2500) {
                 last = System.currentTimeMillis()
-                Log.i("Nero", "wake word (min $minConf): $hypothesis")
+                Log.i("Jarvis", "wake word (min $minConf): $hypothesis")
                 onWake()
             } else if (words.isNotEmpty()) {
-                Log.d("Nero", "wake ignorado (min $minConf): $hypothesis")
+                Log.d("Jarvis", "wake ignorado (min $minConf): $hypothesis")
             }
         }
 
         // Captura própria (em vez do SpeechService do Vosk) para ligar cancelamento de eco e supressão de ruído:
         // assim o som que o próprio celular toca (música) atrapalha bem menos.
         //
-        // IMPORTANTE: como assistente padrão + acessibilidade, o Android dá prioridade ao Nero no microfone
-        // e os outros apps (áudio do WhatsApp, gravador…) recebem SILÊNCIO. Então o Nero cede: quando outro
+        // IMPORTANTE: como assistente padrão + acessibilidade, o Android dá prioridade ao Jarvis no microfone
+        // e os outros apps (áudio do WhatsApp, gravador…) recebem SILÊNCIO. Então o Jarvis cede: quando outro
         // app começa a gravar, fechamos a captura na hora e só reabrimos depois que ele terminar.
         val flag = java.util.concurrent.atomic.AtomicBoolean(true)
         val mySession = java.util.concurrent.atomic.AtomicInteger(-1)
@@ -205,11 +205,11 @@ class VoskEngine(private val context: Context) {
                         if (othersRecording.getAndSet(false)) { Thread.sleep(1200); if (othersNow()) continue }
                         h = open()
                         if (h == null) { Thread.sleep(2000); continue }
-                        Log.i("Nero", "wake: microfone aberto (AEC/NS = ${h.second.map { it.javaClass.simpleName }})")
+                        Log.i("Jarvis", "wake: microfone aberto (AEC/NS = ${h.second.map { it.javaClass.simpleName }})")
                         rec.reset()
                     }
                     if (othersRecording.get()) {
-                        Log.i("Nero", "wake: outro app gravando — cedendo o microfone")
+                        Log.i("Jarvis", "wake: outro app gravando — cedendo o microfone")
                         close(h); h = null; continue
                     }
                     val n = h.first.read(buf, 0, buf.size)
@@ -220,7 +220,7 @@ class VoskEngine(private val context: Context) {
                 }
             } catch (_: InterruptedException) {
             } catch (e: Exception) {
-                Log.e("Nero", "wake loop", e)
+                Log.e("Jarvis", "wake loop", e)
             } finally {
                 close(h)
                 main.post { runCatching { audio.unregisterAudioRecordingCallback(recCallback) } }
