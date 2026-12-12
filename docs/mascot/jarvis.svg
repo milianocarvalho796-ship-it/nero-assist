@@ -1,15 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title">
-  <title id="title">Mascote Jarvis, robô assistente com headset e gravata</title>
-  <rect width="108" height="108" rx="24" fill="#07131b"/>
-  <path d="M20 92c2-18 13-27 34-27s32 9 34 27" fill="#10232c"/>
-  <path d="M42 67h24l-4 9H46z" fill="#72e0d0"/>
-  <path d="m48 72 6 4 6-4-2 12-4 3-4-3z" fill="#e0b96e"/>
-  <path d="M23 45c0-18 13-31 31-31s31 13 31 31v12c0 17-13 29-31 29S23 74 23 57z" fill="#18333d"/>
-  <path d="M30 48c0-13 10-23 24-23s24 10 24 23v10c0 13-10 22-24 22S30 71 30 58z" fill="#07131b"/>
-  <path d="M25 48c0-19 12-32 29-32s29 13 29 32" fill="none" stroke="#72e0d0" stroke-width="5" stroke-linecap="round"/>
-  <path d="M18 46c0-5 4-9 9-9h4v25h-4c-5 0-9-4-9-9zm72 0c0-5-4-9-9-9h-4v25h4c5 0 9-4 9-9z" fill="#e0b96e"/>
-  <circle cx="46" cy="49" r="4" fill="#72e0d0"/>
-  <circle cx="62" cy="49" r="4" fill="#72e0d0"/>
-  <path d="M45 62c5 4 13 4 18 0" fill="none" stroke="#8ba8ad" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="54" cy="8" r="3" fill="#e0b96e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title desc">
+  <title id="title">Jarvis, bugdroid assistente</title>
+  <desc id="desc">Robô Android com headset, olhos atentos e gradiente azul profundo e roxo neon.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07142d"/>
+      <stop offset=".55" stop-color="#142d64"/>
+      <stop offset="1" stop-color="#40165f"/>
+    </linearGradient>
+    <linearGradient id="armor" x1=".12" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#2877e8"/>
+      <stop offset=".58" stop-color="#4551ce"/>
+      <stop offset="1" stop-color="#8739d1"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#174ca7"/>
+      <stop offset="1" stop-color="#542b9e"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#61edff"/>
+      <stop offset="1" stop-color="#b58aff"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" rx="26" fill="url(#background)"/>
+
+  <path d="M27 51v-7c0-16 11-25 27-25s27 9 27 25v7" fill="none" stroke="#a27aff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M41 31l-6-11m32 11 6-11" fill="none" stroke="url(#neon)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="34.5" cy="19.5" r="2" fill="#70eaff"/>
+  <circle cx="73.5" cy="19.5" r="2" fill="#bd8aff"/>
+
+  <path d="M33 71h42l4 4v8H29v-8z" fill="#101d4b"/>
+  <path d="M36 72h36v12H36z" fill="url(#body)"/>
+  <path d="M30 74l-2 8m50-8 2 8" fill="none" stroke="url(#armor)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M42 83v8m24-8v8" fill="none" stroke="url(#armor)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M49 75h10" stroke="#91efff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <circle cx="54" cy="78" r="2.5" fill="#8df3ff"/>
+  <circle cx="54" cy="78" r="1" fill="#fff"/>
+
+  <path d="M27 49c0-13 10-22 27-22s27 9 27 22v10c0 8-5 13-13 13H40c-8 0-13-5-13-13z" fill="url(#armor)" stroke="#82aaff" stroke-width="1.5"/>
+  <path d="M32 50c0-10 8-17 22-17s22 7 22 17v8c0 6-4 9-10 9H42c-6 0-10-3-10-9z" fill="#101a3c"/>
+
+  <path d="M28 45c-5 0-8 3-8 8v7c0 4 3 7 7 7h5V45z" fill="#25266d" stroke="#72e8ff" stroke-width="2"/>
+  <path d="M80 45h1c4 0 7 3 7 8v7c0 4-3 7-7 7h-5V45z" fill="#38246f" stroke="#bd83ff" stroke-width="2"/>
+  <path d="M23 53h4m55 0h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+
+  <path d="M39 45l7-2m16 2 7-2" fill="none" stroke="#9faaff" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="45" cy="51" r="5" fill="#15214e" stroke="#72efff" stroke-width="1.5"/>
+  <circle cx="65" cy="51" r="5" fill="#15214e" stroke="#b48aff" stroke-width="1.5"/>
+  <circle cx="46" cy="51" r="2.2" fill="#d5fbff"/>
+  <circle cx="64" cy="51" r="2.2" fill="#efe1ff"/>
+  <circle cx="46.7" cy="50.3" r=".8" fill="#fff"/>
+  <circle cx="64.7" cy="50.3" r=".8" fill="#fff"/>
+  <path d="M48 61c3.5 3 8.5 3 12 0" fill="none" stroke="#86edff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M53 57h2" stroke="#d4e5ff" stroke-width="1.5" stroke-linecap="round"/>
 </svg>

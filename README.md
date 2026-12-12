@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/mascot/jarvis.svg" width="168" alt="Jarvis mascot" />
+  <img src="docs/mascot/jarvis.svg" width="168" alt="Jarvis bugdroid assistant icon" />
+</p>
+<p align="center">
+  <sub>Mascot inspired by the Android robot, created by Google and used under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; adapted for Jarvis.</sub>
 </p>
 
 <h1 align="center">Jarvis</h1>

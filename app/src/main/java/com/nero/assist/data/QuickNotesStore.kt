@@ -46,7 +46,7 @@ class QuickNotesStore(context: Context) {
     private fun persist(items: List<QuickNote>) {
         val stream = file.startWrite()
         try {
-            stream.write(json.encodeToString(items).toByteArray(Charsets.UTF_8))
+            stream.write(json.encodeToString<List<QuickNote>>(items).toByteArray(Charsets.UTF_8))
             file.finishWrite(stream)
             _items.value = items
         } catch (e: Exception) {

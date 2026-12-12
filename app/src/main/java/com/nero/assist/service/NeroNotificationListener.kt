@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.nero.assist.NeroApp
 
 /**
  * Lê as notificações ativas para o Jarvis poder resumi-las, responder (RemoteInput) e limpar.
