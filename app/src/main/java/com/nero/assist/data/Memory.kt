@@ -133,10 +133,10 @@ class MemoryStore(context: Context, legacy: Settings? = null) {
     // ---------------- Diário de ações ----------------
 
     /** Campos com conteúdo pessoal que NÃO vão para o diário (só o tamanho). */
-    private val redacted = setOf("message", "text")
+    private val redacted = setOf("message", "text", "note")
 
     fun logAction(request: String, tool: String, args: JsonObject, ok: Boolean) {
-        if (tool in setOf("read_screen", "list_memories")) return
+        if (tool in setOf("read_screen", "list_memories", "save_quick_note", "list_quick_notes")) return
         val safeArgs = JsonObject(args.mapValues { (k, v) ->
             if (k in redacted) JsonPrimitive("<${(v as? JsonPrimitive)?.contentOrNull?.length ?: 0} caracteres>") else v
         })

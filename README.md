@@ -34,8 +34,11 @@ Built because the stock assistant didn’t work on my phone. Nero is small, hack
 |---|---|
 | 🎙️ **Offline wake word** | “Nero” / “Ok Nero” detected on-device (Vosk) with echo cancellation, so it works with music playing. No audio leaves the phone while idle. |
 | 🧠 **Pluggable brain** | Gemini, Claude, or any OpenAI-compatible endpoint (Hermes Agent, OpenRouter, Ollama). |
-| 🛠️ **32 tools** | Apps, music with real autoplay, media/volume, calls, SMS, WhatsApp, alarms, timers, calendar, navigation, web search, flashlight, and generic screen control (read / tap / type / scroll). |
+| 🛠️ **35 tools** | Apps, music with real autoplay, media/volume, calls, SMS, WhatsApp, alarms, timers, calendar, navigation, web search, flashlight, and generic screen control (read / tap / type / scroll). |
+| 👁️ **Acessibilidade para telas difíceis** | Lê rótulos, dicas e posições aproximadas dos elementos; também permite tocar pelo texto, além dos ids. |
 | 🔔 **Notifications** | “Read my notifications” gives a short summary grouped by app; reply to a message straight from its notification or clear them — both behind the confirmation gate. Nothing is stored. |
+| 🔊 **Avisos offline** | Opcionalmente fala alertas de bateria, carregador, Wi-Fi e novas notificações usando uma voz pt-BR offline instalada. |
+| 📝 **Quick notes** | Salva e lista anotações em arquivo privado local, pela tela ou por comando de voz; não exige rede. |
 | ✅ **Confirmation gate** | Messages, calls and taps on “send / buy / pay / delete”-like buttons require a spoken or tapped **yes**. Enforced in code, not in the prompt. |
 | 🌅 **Routines** | “Create a *bom dia* routine: weather, today’s agenda, lo-fi on YouTube Music” — then just say “bom dia”. Weather from Open-Meteo (no key), agenda from the phone’s calendar. |
 | 😴 **Sleep / awake** | One tap (app, Quick Settings tile or notification) — or “vai dormir” — stops listening and frees the mic. Wake it from the app, the tile or the power button. |

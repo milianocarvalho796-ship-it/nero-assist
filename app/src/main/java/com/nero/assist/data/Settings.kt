@@ -71,6 +71,11 @@ class Settings(context: Context) {
         get() = sp.getBoolean("greetOnWake", true)
         set(v) = sp.edit().putBoolean("greetOnWake", v).apply()
 
+    /** Alertas falados de sistema, sintetizados por uma voz pt-BR instalada no aparelho. */
+    var spokenAlertsEnabled: Boolean
+        get() = sp.getBoolean("spokenAlertsEnabled", false)
+        set(v) = sp.edit().putBoolean("spokenAlertsEnabled", v).apply()
+
     var speechRate: Float
         get() = sp.getFloat("speechRate", 1.1f)
         set(v) = sp.edit().putFloat("speechRate", v).apply()

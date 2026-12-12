@@ -13,7 +13,12 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
-class ToolContext(val app: Context, val settings: Settings, val memory: com.nero.assist.data.MemoryStore)
+class ToolContext(
+    val app: Context,
+    val settings: Settings,
+    val memory: com.nero.assist.data.MemoryStore,
+    val notes: com.nero.assist.data.QuickNotesStore,
+)
 
 /**
  * Uma ferramenta que o "cérebro" (LLM) pode chamar.

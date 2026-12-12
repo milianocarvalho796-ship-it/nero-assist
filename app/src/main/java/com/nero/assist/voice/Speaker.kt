@@ -26,6 +26,27 @@ class Speaker(context: Context) {
         if (text.isBlank() || !ready.await()) return
         tts.language = Locale("pt", "BR")
         tts.setSpeechRate(rate)
+        speakReady(text)
+    }
+
+    /** Fala apenas se o mecanismo oferecer voz pt-BR instalada e sem síntese pela rede. */
+    suspend fun speakOffline(text: String): Boolean {
+        if (text.isBlank() || !ready.await()) return false
+        val voice = tts.voices.orEmpty()
+            .filter { it.locale.language == "pt" }
+            .filterNot {
+                it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS) ||
+                    it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+            }
+            .minByOrNull { if (it.locale.country.equals("BR", ignoreCase = true)) 0 else 1 }
+            ?: return false
+        if (tts.setVoice(voice) != TextToSpeech.SUCCESS) return false
+        tts.setSpeechRate(rate)
+        speakReady(text)
+        return true
+    }
+
+    private suspend fun speakReady(text: String) {
         val id = UUID.randomUUID().toString()
         suspendCancellableCoroutine { cont ->
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {

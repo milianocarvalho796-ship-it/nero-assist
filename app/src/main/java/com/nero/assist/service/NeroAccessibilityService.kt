@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import java.util.ArrayDeque
 import kotlinx.coroutines.delay
 
 /**
@@ -45,9 +46,13 @@ class NeroAccessibilityService : AccessibilityService() {
         val root = rootInActiveWindow ?: return "Não consegui ler a tela (nenhuma janela ativa)."
         val sb = StringBuilder("App: ${root.packageName}\n")
         var counter = 0
-        fun walk(n: AccessibilityNodeInfo?, depth: Int) {
-            if (n == null || counter >= maxNodes) return
-            if (!n.isVisibleToUser) return
+        val pending = ArrayDeque<Pair<AccessibilityNodeInfo, Int>>()
+        pending.add(root to 0)
+        var visited = 0
+        while (pending.isNotEmpty() && counter < maxNodes && visited < 600) {
+            val (n, depth) = pending.removeFirst()
+            visited++
+            if (!n.isVisibleToUser) continue
             val text = n.text?.toString()?.trim().orEmpty()
             val desc = n.contentDescription?.toString()?.trim().orEmpty()
             val hint = n.hintText?.toString()?.trim().orEmpty()
@@ -55,6 +60,7 @@ class NeroAccessibilityService : AccessibilityService() {
             if (interesting) {
                 val id = ++counter
                 nodeMap[id] = n
+                val bounds = Rect().also(n::getBoundsInScreen)
                 val cls = n.className?.toString()?.substringAfterLast('.') ?: "View"
                 val flags = buildList {
                     if (n.isClickable) add("clicável")
@@ -70,17 +76,17 @@ class NeroAccessibilityService : AccessibilityService() {
                     .append(if (desc.isNotEmpty() && desc != text) " (desc: ${desc.take(60)})" else "")
                     .append(if (hint.isNotEmpty() && text.isEmpty()) " (dica: ${hint.take(40)})" else "")
                     .append(if (flags.isNotEmpty()) " {$flags}" else "")
+                    .append(" @(${bounds.centerX()},${bounds.centerY()})")
                     .append('\n')
             }
-            for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
+            for (i in 0 until n.childCount) n.getChild(i)?.let { pending.add(it to depth + 1) }
         }
-        walk(root, 0)
-        if (counter >= maxNodes) sb.append("... (tela truncada)\n")
+        if (counter >= maxNodes || visited >= 600) sb.append("... (tela truncada)\n")
         return sb.toString()
     }
 
     @Synchronized
-    fun labelOf(id: Int): String? = nodeMap[id]?.let {
+    fun labelOf(id: Int): String? = nodeMap[id]?.takeIf { it.refresh() && it.isVisibleToUser }?.let {
         listOfNotNull(it.text?.toString(), it.contentDescription?.toString(), it.viewIdResourceName)
             .joinToString(" ")
     }
@@ -89,7 +95,21 @@ class NeroAccessibilityService : AccessibilityService() {
 
     @Synchronized
     fun click(id: Int): Boolean {
-        val node = nodeMap[id] ?: return false
+        val node = nodeMap[id]?.takeIf { it.refresh() && it.isVisibleToUser } ?: return false
+        return clickNode(node)
+    }
+
+    @Synchronized
+    fun labelForText(query: String): String? = findTextNode(query)?.let(::nodeLabel)
+
+    /** Localiza o rótulo na árvore atual, sem depender de um id possivelmente desatualizado. */
+    @Synchronized
+    fun clickByText(query: String): Boolean {
+        val node = findTextNode(query) ?: return false
+        return clickNode(node)
+    }
+
+    private fun clickNode(node: AccessibilityNodeInfo): Boolean {
         var n: AccessibilityNodeInfo? = node
         while (n != null) {
             if (n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
@@ -98,9 +118,56 @@ class NeroAccessibilityService : AccessibilityService() {
         return tapAt(node)
     }
 
+    private fun findTextNode(query: String): AccessibilityNodeInfo? {
+        val needle = query.trim()
+        if (needle.isEmpty()) return null
+        val root = rootInActiveWindow ?: return null
+        val pending = ArrayDeque<AccessibilityNodeInfo>()
+        pending.add(root)
+        var partial: AccessibilityNodeInfo? = null
+        var exact: AccessibilityNodeInfo? = null
+        var partialClickable: AccessibilityNodeInfo? = null
+        var visited = 0
+        while (pending.isNotEmpty() && visited < 600) {
+            val node = pending.removeFirst()
+            visited++
+            if (node.isVisibleToUser) {
+                val label = listOfNotNull(
+                    node.text?.toString(),
+                    node.contentDescription?.toString(),
+                    node.hintText?.toString(),
+                ).firstOrNull { it.isNotBlank() }
+                if (label != null) {
+                    if (label.equals(needle, ignoreCase = true)) {
+                        if (hasClickableAncestor(node)) return node
+                        if (exact == null) exact = node
+                    } else if (label.contains(needle, ignoreCase = true)) {
+                        if (partial == null) partial = node
+                        if (partialClickable == null && hasClickableAncestor(node)) partialClickable = node
+                    }
+                }
+                for (i in 0 until node.childCount) node.getChild(i)?.let(pending::add)
+            }
+        }
+        return exact ?: partialClickable ?: partial
+    }
+
+    private fun hasClickableAncestor(node: AccessibilityNodeInfo): Boolean {
+        var current: AccessibilityNodeInfo? = node
+        while (current != null) {
+            if (current.isClickable) return true
+            current = current.parent
+        }
+        return false
+    }
+
+    private fun nodeLabel(node: AccessibilityNodeInfo): String =
+        listOfNotNull(node.text?.toString(), node.contentDescription?.toString(), node.hintText?.toString())
+            .firstOrNull { it.isNotBlank() }.orEmpty()
+
     @Synchronized
     fun setText(id: Int, text: String): Boolean {
-        val node = nodeMap[id] ?: return false
+        val node = nodeMap[id]?.takeIf { it.refresh() && it.isVisibleToUser } ?: return false
         node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
@@ -172,8 +239,15 @@ class NeroAccessibilityService : AccessibilityService() {
 
     private fun findFirst(n: AccessibilityNodeInfo?, pred: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
         if (n == null) return null
-        if (pred(n)) return n
-        for (i in 0 until n.childCount) findFirst(n.getChild(i), pred)?.let { return it }
+        val pending = ArrayDeque<AccessibilityNodeInfo>()
+        pending.add(n)
+        var visited = 0
+        while (pending.isNotEmpty() && visited < 600) {
+            val current = pending.removeFirst()
+            visited++
+            if (pred(current)) return current
+            for (i in 0 until current.childCount) current.getChild(i)?.let(pending::add)
+        }
         return null
     }
 

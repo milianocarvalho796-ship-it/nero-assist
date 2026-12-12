@@ -57,6 +57,7 @@ import com.nero.assist.R
 import com.nero.assist.agent.Line
 import com.nero.assist.agent.Phase
 import com.nero.assist.data.Provider
+import com.nero.assist.data.QuickNotesStore
 import com.nero.assist.llm.ChatMsg
 import com.nero.assist.llm.LlmClient
 import com.nero.assist.service.AccessibilityGuard
@@ -68,6 +69,9 @@ import com.nero.assist.voice.VoskEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 // Paleta tirada do mascote
 private val Bg = Color(0xFF0B1020)
@@ -81,6 +85,7 @@ private val Muted = Color(0xFF8A93B5)
 
 private enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Início", Icons.Filled.Home),
+    NOTES("Notas", Icons.Filled.StickyNote2),
     MEMORY("Memória", Icons.Filled.Psychology),
     SETTINGS("Ajustes", Icons.Filled.Tune),
 }
@@ -159,6 +164,7 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.padding(pad).fillMaxSize()) {
                 when (tab) {
                     Tab.HOME -> HomeTab(tick) { tab = Tab.SETTINGS }
+                    Tab.NOTES -> NotesTab()
                     Tab.MEMORY -> MemoryTab()
                     Tab.SETTINGS -> SettingsTab(tick)
                 }
@@ -401,6 +407,75 @@ class MainActivity : ComponentActivity() {
     // ================================================================ Memória
 
     @Composable
+    private fun NotesTab() {
+        val store = NeroApp.quickNotes
+        val notes by store.items.collectAsState()
+        var text by remember { mutableStateOf("") }
+        val dateFormat = remember {
+            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale("pt", "BR"))
+        }
+
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            PageTitle("Notas rápidas", "Salvas apenas neste aparelho; funcionam sem internet.")
+            SectionCard {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(QuickNotesStore.MAX_NOTE_LENGTH) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Anotação") },
+                    placeholder = { Text("Diga ou escreva algo para guardar") },
+                    minLines = 3,
+                    maxLines = 6,
+                    shape = RoundedCornerShape(14.dp),
+                )
+                Button(
+                    onClick = {
+                        try {
+                            store.add(text)
+                            text = ""
+                        } catch (e: Exception) {
+                            Toast.makeText(this@MainActivity, "Não consegui salvar: ${e.message}", Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    enabled = text.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Icon(Icons.Filled.Save, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Salvar nota")
+                }
+            }
+            if (notes.isEmpty()) {
+                Text("Nenhuma anotação salva.", color = Muted)
+            } else {
+                notes.sortedByDescending { it.createdAt }.forEach { note ->
+                    SectionCard {
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f)) {
+                                Text(dateFormat.format(Date(note.createdAt)), color = Muted, fontSize = 12.sp)
+                                Text(note.text, color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(top = 6.dp))
+                            }
+                            IconButton(onClick = {
+                                try {
+                                    store.delete(note.id)
+                                } catch (e: Exception) {
+                                    Toast.makeText(this@MainActivity, "Não consegui apagar: ${e.message}", Toast.LENGTH_LONG).show()
+                                }
+                            }) {
+                                Icon(Icons.Outlined.Delete, "Apagar nota", tint = Muted)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
     private fun MemoryTab() {
         val memory = NeroApp.memory
         val items by memory.items.collectAsState()
@@ -573,6 +648,13 @@ class MainActivity : ComponentActivity() {
                 ToggleRow(Icons.Filled.Translate, "Entender português + inglês", "Transcreve com o Gemini (nomes de músicas certinhos)", gstt) {
                     gstt = it; s.geminiStt = it
                 }
+                var alerts by remember { mutableStateOf(s.spokenAlertsEnabled) }
+                ToggleRow(
+                    Icons.Filled.VolumeUp,
+                    "Avisos falados do celular",
+                    "Bateria, carregador, Wi-Fi e novas notificações; requer voz pt-BR offline instalada.",
+                    alerts,
+                ) { alerts = it; s.spokenAlertsEnabled = it }
                 Text("Reconhecedor atual: ${NeroApp.speech.engineName()}", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             }
             Spacer(Modifier.height(12.dp))

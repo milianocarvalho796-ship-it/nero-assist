@@ -16,8 +16,8 @@ private val RISKY = Regex(
 
 class ReadScreenTool : Tool(
     "read_screen",
-    "Lê os elementos visíveis da tela atual (textos, botões, campos) com números [id] para usar em tap/type_text. " +
-        "Use para operar apps que não têm ferramenta própria.",
+    "Lê os elementos visíveis da tela (textos, botões e campos), com ids, dicas e posições aproximadas. " +
+        "Use para operar apps que não têm ferramenta própria, inclusive quando a tela está difícil de enxergar.",
 ) {
     override suspend fun run(ctx: ToolContext, args: JsonObject): String {
         val acc = NeroAccessibilityService.instance ?: return ACC_OFF
@@ -40,6 +40,25 @@ class TapTool : Tool(
         val acc = NeroAccessibilityService.instance ?: return ACC_OFF
         val id = args.i("id") ?: return "id inválido."
         return if (acc.click(id)) "Toquei no elemento $id." else "Não consegui tocar no $id (leia a tela de novo)."
+    }
+}
+
+class TapTextTool : Tool(
+    "tap_text",
+    "Localiza um texto ou descrição na tela atual e toca nele pelo serviço de acessibilidade. " +
+        "Prefira esta ferramenta se os ids da tela tiverem mudado; ações sensíveis pedem confirmação.",
+    schema("text" to str("Texto visível ou descrição do elemento"), required = listOf("text")),
+) {
+    override fun confirmation(ctx: ToolContext, args: JsonObject): String? {
+        val label = NeroAccessibilityService.instance?.labelForText(args.s("text") ?: return null) ?: return null
+        return if (RISKY.containsMatchIn(label)) "Posso tocar em \"${label.take(60)}\"?" else null
+    }
+
+    override suspend fun run(ctx: ToolContext, args: JsonObject): String {
+        val acc = NeroAccessibilityService.instance ?: return ACC_OFF
+        val text = args.s("text") ?: return "Texto inválido."
+        return if (acc.clickByText(text)) "Toquei em \"$text\"."
+        else "Não encontrei \"$text\" na tela atual. Leia a tela de novo."
     }
 }
 
@@ -137,9 +156,10 @@ object ToolRegistry {
         CallTool(), SendSmsTool(), WhatsAppTool(), ShareTextTool(),
         AlarmTool(), TimerTool(), CalendarEventTool(),
         NavigateTool(), WebSearchTool(), OpenUrlTool(), FlashlightTool(),
-        ReadScreenTool(), TapTool(), TypeTextTool(), ScrollTool(), GlobalActionTool(),
+        ReadScreenTool(), TapTool(), TapTextTool(), TypeTextTool(), ScrollTool(), GlobalActionTool(),
         ReadNotificationsTool(), ReplyNotificationTool(), ClearNotificationsTool(),
         SaveRoutineTool(), RunRoutineTool(), WeatherTool(), CalendarDayTool(), SetListeningTool(),
+        SaveQuickNoteTool(), ListQuickNotesTool(),
         RememberTool(), ForgetTool(), ListMemoriesTool(),
     )
     private val byName = all.associateBy { it.name }

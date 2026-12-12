@@ -34,6 +34,12 @@ class NeroNotificationListener : NotificationListenerService() {
         everEnabled(this, true)
     }
 
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        if (sbn != null && NeroApp.settings.spokenAlertsEnabled && relevant(sbn)) {
+            NeroApp.speakAlert("Nova notificação de ${appLabel(sbn.packageName)}.")
+        }
+    }
+
     override fun onListenerDisconnected() {
         if (instance === this) instance = null
     }

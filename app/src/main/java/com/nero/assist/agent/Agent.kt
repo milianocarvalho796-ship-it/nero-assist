@@ -41,7 +41,7 @@ class Agent(
 
     private val history = mutableListOf<ChatMsg>()
     private var lastActivity = 0L
-    private val toolCtx = ToolContext(context.applicationContext, settings, memory)
+    private val toolCtx = ToolContext(context.applicationContext, settings, memory, com.nero.assist.NeroApp.quickNotes)
     private var currentRequest = ""
 
     fun reset() = history.clear()
@@ -150,7 +150,10 @@ class Agent(
               Numa rotina, junte as informações num único resumo falado curto (ex.: "Bom dia! 24°, sem chuva.
               Hoje: reunião às 10h. Tocando lo-fi.").
             - DORMIR/ACORDAR: "vai dormir", "para de ouvir" → set_listening(false); "acorda" → set_listening(true).
-            - Ao operar a tela: read_screen → tap/type_text → read_screen para verificar. Máximo de passos curtos.
+            - Ao operar a tela: read_screen → tap_text (ou tap/type_text) → read_screen para verificar.
+              Use tap_text quando os ids mudarem ou a pessoa não conseguir enxergar bem a tela.
+            - NOTAS RÁPIDAS: quando pedirem para anotar algo, use save_quick_note; para recuperar, list_quick_notes.
+              As notas ficam somente no aparelho.
 
             CONTEXTO
             - Agora: $now. Bateria: ${battery ?: "?"}%.
