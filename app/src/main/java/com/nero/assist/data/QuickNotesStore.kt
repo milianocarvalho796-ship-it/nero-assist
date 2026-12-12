@@ -2,6 +2,7 @@ package com.nero.assist.data
 
 import android.content.Context
 import android.util.AtomicFile
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
@@ -40,13 +41,13 @@ class QuickNotesStore(context: Context) {
 
     private fun load(): List<QuickNote> {
         if (!file.baseFile.exists()) return emptyList()
-        return json.decodeFromString(file.baseFile.readText())
+        return json.decodeFromString(ListSerializer(QuickNote.serializer()), file.baseFile.readText())
     }
 
     private fun persist(items: List<QuickNote>) {
         val stream = file.startWrite()
         try {
-            stream.write(json.encodeToString<List<QuickNote>>(items).toByteArray(Charsets.UTF_8))
+            stream.write(json.encodeToString(ListSerializer(QuickNote.serializer()), items).toByteArray(Charsets.UTF_8))
             file.finishWrite(stream)
             _items.value = items
         } catch (e: Exception) {
