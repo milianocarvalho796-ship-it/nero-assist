@@ -46,6 +46,8 @@ Built because the stock assistant didn’t work on my phone. Jarvis is small, ha
 | 💾 **Long-term memory** | Remembers aliases (“mom” → a contact), preferences and routines. Learns from usage patterns and **asks before saving** anything. Fully viewable and deletable in the app. |
 | 🌎 **Bilingual speech** | Optional Gemini transcription for mixed Portuguese + English (“play *Humble* by Kendrick Lamar”). |
 | 🤖 **Conversation screen** | Full-screen animated Jarvis mascot (listening / thinking / speaking) and a floating card when another app is in front. |
+| 🗝️ **Chave Mestra** | The home-screen voice guide checks overlay, accessibility, notifications, microphone and battery access, then opens the relevant Android settings one step at a time. |
+| 🎯 **Tactical dashboard** | Dark, chamfered amber panels and an adjustable targeting reticle; the compact binary overlay supports four colors, quick collapse and touch-through areas. |
 | 📱 **System assistant** | Can be set as the default digital assistant — hold the power button to summon it. |
 
 ### Example

@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -135,9 +134,6 @@ private fun Mascot(ui: UiState, modifier: Modifier) {
     // balanço ao pensar
     val wobble by inf.animateFloat(-5f, 5f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
     val bob by inf.animateFloat(0f, -10f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "y")
-    // anéis ao ouvir
-    val ring by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "r")
-
     // "fala": pulinho a cada palavra do TTS
     val talk = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -162,17 +158,32 @@ private fun Mascot(ui: UiState, modifier: Modifier) {
                 ),
                 radius = r * (1.05f + level * 0.25f),
             )
-            if (listening) {
-                for (k in 0..1) {
-                    val p = (ring + k * 0.5f) % 1f
-                    drawCircle(
-                        Sky.copy(alpha = (1f - p) * 0.5f), radius = r * (0.7f + p * 0.45f),
-                        style = Stroke(width = 4f),
+            if (listening || ui.phase == Phase.CONFIRMING) {
+                val color = (if (listening) Color(0xFFFFC46B) else Crimson).copy(alpha = 0.78f)
+                val arm = r * 0.15f
+                val reach = r * 0.82f
+                val corners = listOf(
+                    -1f to -1f,
+                    1f to -1f,
+                    -1f to 1f,
+                    1f to 1f,
+                )
+                corners.forEach { (horizontal, vertical) ->
+                    val x = size.width / 2f + horizontal * reach
+                    val y = size.height / 2f + vertical * reach
+                    drawLine(
+                        color,
+                        androidx.compose.ui.geometry.Offset(x, y),
+                        androidx.compose.ui.geometry.Offset(x - horizontal * arm, y),
+                        strokeWidth = 2.5f,
+                    )
+                    drawLine(
+                        color,
+                        androidx.compose.ui.geometry.Offset(x, y),
+                        androidx.compose.ui.geometry.Offset(x, y - vertical * arm),
+                        strokeWidth = 2.5f,
                     )
                 }
-            }
-            if (ui.phase == Phase.CONFIRMING) {
-                drawCircle(Crimson.copy(alpha = 0.35f), radius = r * 0.95f, style = Stroke(width = 6f))
             }
         }
         Image(

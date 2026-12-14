@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 enum class Phase { IDLE, LISTENING, THINKING, SPEAKING, CONFIRMING }
 
@@ -67,6 +69,7 @@ class AssistantController(
 
     private var job: Job? = null
     private var pendingConfirm: CompletableDeferred<Boolean>? = null
+    private val agentMutex = Mutex()
     private val overlay by lazy { OverlayView(context, this) }
 
     val busy get() = job?.isActive == true
@@ -110,6 +113,12 @@ class AssistantController(
         job = scope.launch { session(text) }
     }
 
+    fun submitTextOnce(text: String) {
+        if (!configured()) return
+        job?.cancel()
+        job = scope.launch { session(text, singleTurn = true) }
+    }
+
     fun cancel() {
         pendingConfirm?.complete(false)
         job?.cancel()
@@ -118,18 +127,29 @@ class AssistantController(
 
     fun answerConfirmation(yes: Boolean) { pendingConfirm?.complete(yes) }
 
+    suspend fun runBackgroundTask(text: String): String {
+        require(text.isNotBlank()) { "A tarefa está vazia." }
+        if (settings.apiKey.isBlank() && settings.provider != com.nero.assist.data.Provider.OPENAI_COMPAT) {
+            return "Configure uma chave de IA nos Ajustes para executar tarefas em segundo plano."
+        }
+        return agentMutex.withLock {
+            agent.handle(text, Confirmer { false })
+        }
+    }
+
     private fun set(block: UiState.() -> UiState) = _state.update(block)
     private fun addLine(fromUser: Boolean, text: String) =
         set { copy(lines = (lines + Line(fromUser, text)).takeLast(30), partial = "") }
 
-    private suspend fun session(initialText: String?) {
+    private suspend fun session(initialText: String?, singleTurn: Boolean = false) {
         _sessionActive.value = true
         val focus = requestFocus() // pausa a música enquanto conversamos
         if (!conversationVisible) openConversationScreen()
         speaker.rate = settings.speechRate
+        speaker.pitch = settings.speechPitch
         try {
             var pending = initialText
-            for (turn in 0 until 8) {
+            for (turn in 0 until if (singleTurn) 1 else 8) {
                 // Ao acordar por voz/botão: saudação curta no lugar do bip.
                 val greet = pending == null && turn == 0 && settings.greetOnWake
                 if (greet) {
@@ -146,8 +166,10 @@ class AssistantController(
                     val alts = lastAlternatives.also { lastAlternatives = emptyList() }
                     val forAgent = if (alts.isEmpty()) text
                     else "$text (transcrição por voz; alternativas ouvidas: ${alts.joinToString(" | ")})"
-                    agent.handle(forAgent, confirmer) { ev ->
-                        if (ev is AgentEvent.ToolStarted) set { copy(status = "Executando ${ev.name}…") }
+                    agentMutex.withLock {
+                        agent.handle(forAgent, if (singleTurn) buttonConfirmer else confirmer) { ev ->
+                            if (ev is AgentEvent.ToolStarted) set { copy(status = "Executando ${ev.name}…") }
+                        }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
@@ -159,9 +181,9 @@ class AssistantController(
                 set { copy(phase = Phase.SPEAKING, status = "") }
                 speaker.speak(reply)
                 // Na tela de conversa o papo continua; fora dela, só se o Jarvis fez uma pergunta.
-                if (!reply.trimEnd().endsWith("?") && !conversationVisible) break
+                if (singleTurn || (!reply.trimEnd().endsWith("?") && !conversationVisible)) break
             }
-            askPendingSuggestion()
+            if (!singleTurn) askPendingSuggestion()
         } finally {
             set { copy(phase = Phase.IDLE, status = "", partial = "", confirmPrompt = null) }
             _sessionActive.value = false
@@ -240,6 +262,19 @@ class AssistantController(
         }
         val result = withTimeoutOrNull(30_000) { deferred.await() } ?: false
         voice.cancel()
+        pendingConfirm = null
+        addLine(true, if (result) "Sim" else "Não")
+        set { copy(phase = Phase.THINKING, confirmPrompt = null, status = if (result) "Executando…" else "Cancelado") }
+        result
+    }
+
+    private val buttonConfirmer = Confirmer { prompt ->
+        val deferred = CompletableDeferred<Boolean>()
+        pendingConfirm = deferred
+        set { copy(phase = Phase.CONFIRMING, confirmPrompt = prompt, status = "Confirmação") }
+        addLine(false, prompt)
+        speaker.speak(prompt)
+        val result = withTimeoutOrNull(30_000) { deferred.await() } ?: false
         pendingConfirm = null
         addLine(true, if (result) "Sim" else "Não")
         set { copy(phase = Phase.THINKING, confirmPrompt = null, status = if (result) "Executando…" else "Cancelado") }

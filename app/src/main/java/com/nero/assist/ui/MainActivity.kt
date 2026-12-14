@@ -3,6 +3,7 @@ package com.nero.assist.ui
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
@@ -26,6 +27,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -43,7 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +103,15 @@ class MainActivity : ComponentActivity() {
     companion object { const val EXTRA_LISTEN = "listen" }
 
     private var tick by mutableIntStateOf(0)
+    private var masterKeyActive by mutableStateOf(false)
+    private var waitingMasterKeyStep: String? = null
+    private val masterKeyPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        tick++
+        lifecycleScope.launch {
+            if (granted) advanceMasterKey()
+            else stopMasterKey("Essa permissão ainda está desativada. Você pode tentar novamente pela Chave Mestra.")
+        }
+    }
     private var hasValidatedInternet by mutableStateOf(false)
     private val connectivity by lazy { getSystemService(ConnectivityManager::class.java) }
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
@@ -151,6 +165,15 @@ class MainActivity : ComponentActivity() {
         NeroApp.controller.setMainVisible(true)
         AccessibilityGuard.ensureEnabled(this)
         tick++
+        waitingMasterKeyStep?.let { stepId ->
+            waitingMasterKeyStep = null
+            lifecycleScope.launch {
+                kotlinx.coroutines.delay(350)
+                val step = masterKeyRequirements().firstOrNull { it.id == stepId }
+                if (step?.done == true) advanceMasterKey()
+                else stopMasterKey("Ainda falta ${step?.title ?: "uma permissão"}. Ative-a e tente novamente.")
+            }
+        }
         if (NeroApp.settings.wakeWordEnabled && !WakeWordService.running.value && has(Manifest.permission.RECORD_AUDIO)) {
             WakeWordService.start(this)
         }
@@ -168,6 +191,110 @@ class MainActivity : ComponentActivity() {
 
     private fun brainConfigured() =
         NeroApp.settings.apiKey.isNotBlank() || NeroApp.settings.provider == Provider.OPENAI_COMPAT
+
+    private data class MasterRequirement(
+        val id: String,
+        val title: String,
+        val instruction: String,
+        val done: Boolean,
+    )
+
+    private fun masterKeyRequirements() = listOf(
+        MasterRequirement(
+            "overlay", "Sobreposição", "Vou abrir a configuração para permitir que o Jarvis apareça sobre outros aplicativos.",
+            Settings.canDrawOverlays(this),
+        ),
+        MasterRequirement(
+            "accessibility", "Acessibilidade", "Agora, ative o serviço Jarvis em Acessibilidade para permitir ações que você solicitar.",
+            NeroAccessibilityService.isOn,
+        ),
+        MasterRequirement(
+            "notifications", "Notificações", "Ative o acesso às notificações para o Jarvis poder lê-las quando você pedir.",
+            NeroNotificationListener.isEnabled(this) &&
+                (Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS)),
+        ),
+        MasterRequirement(
+            "microphone", "Microfone", "Preciso da permissão do microfone para ouvir sua voz.",
+            has(Manifest.permission.RECORD_AUDIO),
+        ),
+        MasterRequirement(
+            "battery", "Bateria", "Vou abrir a otimização de bateria. Escolha permitir uso sem restrições para manter o Jarvis disponível.",
+            ignoringBattery(),
+        ),
+    )
+
+    private fun beginMasterKey() {
+        if (masterKeyActive) return
+        masterKeyActive = true
+        lifecycleScope.launch {
+            NeroApp.speakInstruction("Chave Mestra iniciada. Vou verificar cinco acessos essenciais e guiar você passo a passo.")
+            advanceMasterKey()
+        }
+    }
+
+    private suspend fun advanceMasterKey() {
+        if (!masterKeyActive || isFinishing) return
+        tick++
+        val next = masterKeyRequirements().firstOrNull { !it.done }
+        if (next == null) {
+            masterKeyActive = false
+            tick++
+            if (!brainConfigured()) {
+                NeroApp.speakInstruction("Os acessos estão prontos. Antes de conversar, configure uma chave de inteligência artificial nos Ajustes.")
+                return
+            }
+            NeroApp.speakInstruction("Tudo pronto. Iniciando a conversa com o Jarvis.")
+            NeroApp.controller.startVoiceSession()
+            return
+        }
+        NeroApp.speakInstruction(next.instruction)
+        when (next.id) {
+            "microphone" -> requestMasterPermission(Manifest.permission.RECORD_AUDIO)
+            "notifications" -> if (NeroNotificationListener.isEnabled(this) && Build.VERSION.SDK_INT >= 33) {
+                requestMasterPermission(Manifest.permission.POST_NOTIFICATIONS)
+            } else openMasterSettings(next.id)
+            else -> openMasterSettings(next.id)
+        }
+    }
+
+    private fun requestMasterPermission(permission: String) {
+        masterKeyPermissionLauncher.launch(permission)
+    }
+
+    private fun openMasterSettings(stepId: String) {
+        val intent = when (stepId) {
+            "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            "accessibility" -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            "notifications" -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            "battery" -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+            else -> return
+        }
+        waitingMasterKeyStep = stepId
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            if (stepId == "battery") {
+                try {
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                } catch (_: ActivityNotFoundException) {
+                    waitingMasterKeyStep = null
+                    lifecycleScope.launch { stopMasterKey("Não foi possível abrir as configurações de bateria neste aparelho.") }
+                }
+            } else {
+                waitingMasterKeyStep = null
+                lifecycleScope.launch { stopMasterKey("Não foi possível abrir a configuração de ${masterKeyRequirements().first { it.id == stepId }.title}.") }
+            }
+        } catch (e: SecurityException) {
+            waitingMasterKeyStep = null
+            lifecycleScope.launch { stopMasterKey("O Android bloqueou a abertura dessa configuração: ${e.message.orEmpty()}") }
+        }
+    }
+
+    private suspend fun stopMasterKey(message: String) {
+        masterKeyActive = false
+        NeroApp.speakInstruction(message)
+        tick++
+    }
 
     // ================================================================ Shell
 
@@ -216,7 +343,11 @@ class MainActivity : ComponentActivity() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(28.dp))
-            HeroMascot(ui.phase, asleep = !wake && ui.phase == Phase.IDLE)
+            HeroMascot(
+                phase = ui.phase,
+                asleep = !wake && ui.phase == Phase.IDLE,
+                reticleOpacity = NeroApp.settings.reticleOpacity,
+            )
             Spacer(Modifier.height(8.dp))
             Text("Jarvis", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
             ConnectionStatus(hasValidatedInternet && brainConfigured())
@@ -225,12 +356,14 @@ class MainActivity : ComponentActivity() {
             SleepToggle(wake)
 
             Spacer(Modifier.height(22.dp))
-            BigMicButton(ui.phase)
+            MasterKeyButton(masterKeyActive, ::beginMasterKey)
             Spacer(Modifier.height(10.dp))
             Text(
-                if (wake) "Toque no botão ou diga \"${NeroApp.settings.wakeWord.replaceFirstChar { it.uppercase() }}\""
-                else "Toque no botão para falar",
+                if (masterKeyActive) "A Chave Mestra está guiando sua configuração por voz"
+                else if (wake) "Toque para verificar acessos ou diga \"${NeroApp.settings.wakeWord.replaceFirstChar { it.uppercase() }}\""
+                else "Verifica acessos essenciais e inicia uma conversa por voz",
                 color = Muted, fontSize = 14.sp,
+                textAlign = TextAlign.Center,
             )
 
             Spacer(Modifier.height(22.dp))
@@ -268,14 +401,14 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun HeroMascot(phase: Phase, asleep: Boolean) {
+    private fun HeroMascot(phase: Phase, asleep: Boolean, reticleOpacity: Float) {
         val inf = rememberInfiniteTransition(label = "hero")
         val breathe by inf.animateFloat(1f, 1.04f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
         val glow by inf.animateFloat(0.25f, 0.55f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "g")
         val active = phase != Phase.IDLE
-        Box(Modifier.size(190.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
             Box(
-                Modifier.fillMaxSize().clip(CircleShape).background(
+                Modifier.size(190.dp).clip(CircleShape).background(
                     Brush.radialGradient(listOf((if (active) Sky else Navy).copy(alpha = glow), Color.Transparent)),
                 ),
             )
@@ -285,6 +418,32 @@ class MainActivity : ComponentActivity() {
                     scaleX = breathe; scaleY = breathe; alpha = if (asleep) 0.45f else 1f
                 },
             )
+            Canvas(Modifier.fillMaxSize()) {
+                val color = Color(0xFFFFC46B).copy(alpha = reticleOpacity)
+                val inset = 11.dp.toPx()
+                val length = 22.dp.toPx()
+                val stroke = 1.5.dp.toPx()
+                val right = size.width - inset
+                val bottom = size.height - inset
+                listOf(
+                    Triple(inset, inset, 1f),
+                    Triple(right, inset, -1f),
+                    Triple(inset, bottom, 1f),
+                    Triple(right, bottom, -1f),
+                ).forEach { (x, y, direction) ->
+                    val dy = if (y < size.height / 2) 1f else -1f
+                    drawLine(color, androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Offset(x + length * direction, y), stroke)
+                    drawLine(color, androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Offset(x, y + length * dy), stroke)
+                }
+                val mark = Path().apply {
+                    moveTo(size.width / 2f, inset)
+                    lineTo(size.width / 2f + 5.dp.toPx(), inset + 5.dp.toPx())
+                    lineTo(size.width / 2f, inset + 10.dp.toPx())
+                    lineTo(size.width / 2f - 5.dp.toPx(), inset + 5.dp.toPx())
+                    close()
+                }
+                drawPath(mark, color, style = Stroke(width = stroke))
+            }
             if (asleep) {
                 val drift by inf.animateFloat(0f, -10f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "z")
                 Text(
@@ -350,18 +509,35 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun BigMicButton(phase: Phase) {
-        val idle = phase == Phase.IDLE
-        val inf = rememberInfiniteTransition(label = "mic")
-        val pulse by inf.animateFloat(1f, if (idle) 1f else 1.12f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
+    private fun MasterKeyButton(active: Boolean, onClick: () -> Unit) {
+        val amber = Color(0xFFFFC46B)
         Box(
-            Modifier.size(84.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
-                .clip(CircleShape)
-                .background(Brush.linearGradient(if (idle) listOf(Sky, Navy) else listOf(Crimson, Color(0xFF8E2A35))))
-                .clickable { if (idle) NeroApp.controller.startVoiceSession() else NeroApp.controller.cancel() },
+            Modifier.fillMaxWidth().height(78.dp)
+                .clickable(enabled = !active, onClick = onClick)
+                .drawBehind {
+                    val cut = 16.dp.toPx()
+                    val outline = Path().apply {
+                        moveTo(cut, 0f)
+                        lineTo(size.width, 0f)
+                        lineTo(size.width, size.height - cut)
+                        lineTo(size.width - cut, size.height)
+                        lineTo(0f, size.height)
+                        lineTo(0f, cut)
+                        close()
+                    }
+                    drawPath(outline, Color(0xFF231B10))
+                    drawPath(outline, amber.copy(alpha = if (active) 0.45f else 0.95f), style = Stroke(width = 2.dp.toPx()))
+                },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(if (idle) Icons.Filled.Mic else Icons.Filled.Stop, if (idle) "Falar" else "Parar", tint = Color.White, modifier = Modifier.size(38.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Icon(Icons.Filled.Key, null, tint = amber, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(if (active) "CHAVE MESTRA ATIVA" else "CHAVE MESTRA", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Text(if (active) "Preparando sua conversa" else "VERIFICAR ACESSOS · INICIAR VOZ", color = amber, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
 
@@ -675,6 +851,47 @@ class MainActivity : ComponentActivity() {
             }
 
             BrainSection()
+
+            SectionCard {
+                SectionLabel("Painel visual")
+                Text("Transparência do retículo", color = Color.White, fontSize = 14.sp)
+                var reticleOpacity by remember { mutableFloatStateOf(NeroApp.settings.reticleOpacity) }
+                Slider(
+                    value = reticleOpacity,
+                    onValueChange = {
+                        reticleOpacity = it
+                        NeroApp.settings.reticleOpacity = it
+                    },
+                    valueRange = 0.1f..1f,
+                    colors = SliderDefaults.colors(thumbColor = Color(0xFFFFC46B), activeTrackColor = Color(0xFFFFC46B)),
+                )
+                Text("${(reticleOpacity * 100).toInt()}%", color = Muted, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Cor dos micro-binários flutuantes", color = Color.White, fontSize = 14.sp)
+                var binaryColor by remember { mutableStateOf(NeroApp.settings.overlayBinaryColor) }
+                val colorOptions = listOf(
+                    Triple("amber", "Amarelo", Color(0xFFFFC46B)),
+                    Triple("green", "Verde", Color(0xFF55E68A)),
+                    Triple("blue", "Azul", Color(0xFF62B6FF)),
+                    Triple("red", "Vermelho", Color(0xFFFF6262)),
+                )
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    colorOptions.forEach { (key, label, tint) ->
+                        FilterChip(
+                            selected = binaryColor == key,
+                            onClick = {
+                                binaryColor = key
+                                NeroApp.settings.overlayBinaryColor = key
+                            },
+                            label = { Text(label) },
+                            leadingIcon = { Box(Modifier.size(9.dp).background(tint, CircleShape)) },
+                        )
+                    }
+                }
+            }
 
             // Voz
             SectionCard {

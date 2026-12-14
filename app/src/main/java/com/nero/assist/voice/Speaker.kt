@@ -1,6 +1,7 @@
 package com.nero.assist.voice
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.speech.tts.TextToSpeech
@@ -19,31 +20,62 @@ class Speaker(context: Context) {
     }
     private val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 70) }.getOrNull()
 
-    var rate: Float = 1.1f
+    var rate: Float = 1.05f
+    var pitch: Float = 0.84f
     var onWord: () -> Unit = {}
 
     suspend fun speak(text: String) {
         if (text.isBlank() || !ready.await()) return
-        tts.language = Locale("pt", "BR")
-        tts.setSpeechRate(rate)
+        configureVoice()
         speakReady(text)
     }
 
     /** Fala apenas se o mecanismo oferecer voz pt-BR instalada e sem síntese pela rede. */
     suspend fun speakOffline(text: String): Boolean {
         if (text.isBlank() || !ready.await()) return false
-        val voice = tts.voices.orEmpty()
-            .filter { it.locale.language == "pt" }
-            .filterNot {
-                it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS) ||
-                    it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-            }
-            .minByOrNull { if (it.locale.country.equals("BR", ignoreCase = true)) 0 else 1 }
+        val voice = preferredPortugueseVoice(offlineOnly = true)
             ?: return false
         if (tts.setVoice(voice) != TextToSpeech.SUCCESS) return false
-        tts.setSpeechRate(rate)
+        configureAudioAndProsody()
         speakReady(text)
         return true
+    }
+
+    private fun configureVoice() {
+        tts.language = Locale("pt", "BR")
+        preferredPortugueseVoice(offlineOnly = false)?.let(tts::setVoice)
+        configureAudioAndProsody()
+    }
+
+    private fun preferredPortugueseVoice(offlineOnly: Boolean): android.speech.tts.Voice? {
+        val voices = tts.voices.orEmpty()
+            .filter { it.locale.language.equals("pt", ignoreCase = true) }
+            .filterNot {
+                offlineOnly && (
+                    it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS) ||
+                        it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+                    )
+            }
+        val brazilian = voices.filter { it.locale.country.equals("BR", ignoreCase = true) }
+        return brazilian.filter(::isLikelyMasculine).maxByOrNull { it.quality }
+            ?: brazilian.maxByOrNull { it.quality }
+            ?: voices.filter(::isLikelyMasculine).maxByOrNull { it.quality }
+            ?: voices.maxByOrNull { it.quality }
+    }
+
+    private fun isLikelyMasculine(voice: android.speech.tts.Voice): Boolean =
+        Regex("(^|[_ .-])(male|masculine|masculino|masc)([_ .-]|$)", RegexOption.IGNORE_CASE)
+            .containsMatchIn(voice.name)
+
+    private fun configureAudioAndProsody() {
+        tts.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build(),
+        )
+        tts.setSpeechRate(rate.coerceIn(0.5f, 2f))
+        tts.setPitch(pitch.coerceIn(0.5f, 2f))
     }
 
     private suspend fun speakReady(text: String) {

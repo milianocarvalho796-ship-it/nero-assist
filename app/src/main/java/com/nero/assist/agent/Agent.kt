@@ -107,6 +107,11 @@ class Agent(
         val battery = context.getSystemService(BatteryManager::class.java)
             ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         val players = Player.installed(context).joinToString { "${it.label} (${it.id})" }.ifEmpty { "nenhum conhecido" }
+        val toneInstruction = when (settings.responseTone) {
+            "formal" -> "use linguagem formal, educada e concisa"
+            "corrected" -> "corrija a gramática e a ortografia ao redigir mensagens, preservando o sentido original"
+            else -> "use linguagem natural e direta"
+        }
         // Mesma indentação do template, para o trimIndent() continuar funcionando com várias linhas.
         val memBlock = memory.promptBlock().lines().joinToString("\n" + " ".repeat(12))
         val acc = if (NeroAccessibilityService.isOn) "ativa (você pode ler a tela e tocar em botões)" else "DESATIVADA"
@@ -123,6 +128,7 @@ class Agent(
               Pergunta curta, terminando com "?". O microfone reabre sozinho para a resposta.
             - Se o pedido for uma pergunta de conhecimento, responda em no máximo 1 frase curta.
             - Nunca diga que fez algo se a ferramenta não confirmou sucesso. Se falhar, diga o motivo em 1 frase.
+            - Tom selecionado pelo usuário: $toneInstruction.
 
             VOZ
             - O texto do usuário vem de reconhecimento de voz e pode ter erros, principalmente em nomes em inglês
